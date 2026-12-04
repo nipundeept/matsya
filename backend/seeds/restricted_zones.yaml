@@ -1,0 +1,22 @@
+# FILE:                  backend/seeds/restricted_zones.yaml
+# PURPOSE:               Optional seed dataset schema for authoritative restricted, protected, or no-fishing marine zone polygons (`SRID 4326`).
+# FEATURES:              Restricted-zone alert (F21), Safe-route hazard filtering (F19)
+# TECH:                  YAML seed loaded by `backend/scripts/seed_db.py` into `restricted_zones`.
+# CONTENTS TO IMPLEMENT:
+#   - `zones: []` (empty by default until authoritative polygons are supplied)
+#   - Schema per zone when populated:
+#     * `name`: official zone name
+#     * `zone_type`: `DEFENCE` | `MARINE_PROTECTED_AREA` | `PORT_APPROACH` | `SEASONAL_CLOSURE`
+#     * `authority`: issuing official agency
+#     * `coordinates_geojson`: `TODO: authoritative MultiPolygon coordinates in [lon, lat] order, SRID 4326`
+#     * `active_from`, `active_to`: optional ISO timestamps
+#     * `is_active`: `true`
+# INPUTS:                Read by `scripts/seed_db.py`.
+# OUTPUTS:               Upserts `restricted_zones` rows if present; leaves table empty cleanly if `zones` is empty.
+# CONNECTS TO:           backend/scripts/seed_db.py, backend/app/safety/geofence.py, backend/app/safety/routing.py.
+# DATA NOTES:            NEVER invent restricted-zone boundaries; only load official gazetted polygons (e.g., naval/port exclusion or protected sanctuaries).
+# GOTCHAS:               `safety/geofence.py` must return an empty result cleanly (never error) when `restricted_zones` has 0 rows.
+# TODO:                  1) Keep `zones: []` empty for initial local boot 2) Obtain official gazetted marine zone shapefiles/GeoJSON if available.
+
+zones: []
+

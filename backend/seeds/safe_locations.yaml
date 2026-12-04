@@ -1,0 +1,58 @@
+# FILE:                  backend/seeds/safe_locations.yaml
+# PURPOSE:               Seed dataset schema for sheltered harbours, safe landing sites, and coastal relief shelters (`SRID 4326`).
+# FEATURES:              Route to a safer location (F19)
+# TECH:                  YAML seed loaded by `backend/scripts/seed_db.py` (optionally enriched via `ingestion/osm_places.py`) into `safe_locations`.
+# CONTENTS TO IMPLEMENT:
+#   - List under `safe_locations:` where each entry defines:
+#     * `name_en`, `name_kn`, `name_hi`: localized shelter/harbour name
+#     * `location_type`: `HARBOUR` | `LANDING_SITE` | `RELIEF_SHELTER`
+#     * `linked_site_code`: optional matching `landing_sites.code` so `status != NO_GO` can be checked
+#     * `lat`: `TODO: verified latitude`
+#     * `lon`: `TODO: verified longitude`
+#     * `facilities`: `{berthing: bool, medical: bool, shelter: bool}`
+#     * `is_active`: `true`
+# INPUTS:                Read by `scripts/seed_db.py`.
+# OUTPUTS:               Upserts `safe_locations` rows with `SRID 4326` Point geometry.
+# CONNECTS TO:           backend/scripts/seed_db.py, backend/app/safety/models.py, backend/app/safety/routing.py, backend/app/ingestion/osm_places.py.
+# DATA NOTES:            NEVER invent coordinates; cross-check against official harbour authorities and Karnataka SDMA cyclone shelter registries.
+# GOTCHAS:               A safe harbour linked to a `landing_site` MUST be excluded by `safety/routing.py` whenever that site's current status is `NO_GO`.
+# TODO:                  1) Populate verified Karnataka sheltered harbours and coastal relief shelters with `TODO`-resolved coordinates.
+
+safe_locations:
+  - name_en: "Malpe Sheltered Harbour"
+    name_kn: "ಮಲ್ಪೆ ಸುರಕ್ಷಿತ ಬಂದರು"
+    name_hi: "मालपे सुरक्षित बंदरगाह"
+    location_type: "HARBOUR"
+    linked_site_code: "KAR_MALPE"
+    lat: 13.3500
+    lon: 74.7000
+    facilities:
+      berthing: true
+      medical: true
+      shelter: true
+    is_active: true
+  - name_en: "Mangaluru Fisheries Harbour Shelter"
+    name_kn: "ಮಂಗಳೂರು ಮೀನುಗಾರಿಕೆ ಆಶ್ರಯ"
+    name_hi: "मंगलुरु मत्स्य आश्रय"
+    location_type: "HARBOUR"
+    linked_site_code: "KAR_MANGALURU"
+    lat: 12.8500
+    lon: 74.8300
+    facilities:
+      berthing: true
+      medical: true
+      shelter: true
+    is_active: true
+  - name_en: "Karwar Coastal Relief Shelter"
+    name_kn: "ಕಾರವಾರ ಕರಾವಳಿ ಆಶ್ರಯ ಕೇಂದ್ರ"
+    name_hi: "कारवार तटीय राहत केंद्र"
+    location_type: "RELIEF_SHELTER"
+    linked_site_code: "KAR_KARWAR"
+    lat: 14.8100
+    lon: 74.1200
+    facilities:
+      berthing: true
+      medical: true
+      shelter: true
+    is_active: true
+

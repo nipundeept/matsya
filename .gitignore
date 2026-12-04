@@ -1,0 +1,57 @@
+# FILE:                  .gitignore
+# PURPOSE:               Git exclusion patterns for Python artifacts, virtual environments, secrets, cached voice audio, and Docker volumes.
+# FEATURES:              Platform repository hygiene
+# TECH:                  Git ignore syntax.
+# CONTENTS TO IMPLEMENT:
+#   - Python caches: `__pycache__/`, `*.py[cod]`, `.pytest_cache/`, `.ruff_cache/`, `.mypy_cache/`, `*.egg-info/`
+#   - Virtual environments: `.venv/`, `venv/`, `env/`
+#   - Secrets & local config: `.env`, `.env.local`, `*.pem`, `*.key`
+#   - Runtime data & caches: `data/audio_cache/`, `data/tiles/`, `data/models/`, `*.nc`, `*.tif`
+#   - IDE & OS files: `.vscode/`, `.idea/`, `.DS_Store`
+# INPUTS:                Working tree files tracked by Git.
+# OUTPUTS:               Prevents secrets, large satellite rasters, and cached TTS audio from being committed.
+# CONNECTS TO:           Repository root, backend/pyproject.toml, docker-compose.yml.
+# DATA NOTES:            Keep `.env.example` and YAML seed templates tracked while ignoring `.env`.
+# GOTCHAS:               Do not ignore `backend/openapi.yaml` or `docs/assets/architecture.svg`.
+# TODO:                  1) Populate standard Python, Docker, geospatial binary, and `.env` ignore patterns 2) Keep `backend/config/*.yaml` and `backend/seeds/*.yaml` tracked.
+
+# Python caches & build artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+.eggs/
+build/
+dist/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Secrets & local environment files (keep .env.example tracked)
+.env
+.env.local
+.env.*.local
+!.env.example
+*.pem
+*.key
+
+# Runtime data, voice audio cache, and satellite/geospatial binaries
+data/audio_cache/
+data/tiles/
+data/models/
+audio_cache/
+*.nc
+*.tif
+*.tiff
+
+# IDE & OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+

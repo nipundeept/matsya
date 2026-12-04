@@ -1,0 +1,88 @@
+# FILE:                  backend/pyproject.toml
+# PURPOSE:               Python 3.12 project metadata, runtime dependencies, dev/test dependencies, pytest settings, and ruff lint rules.
+# FEATURES:              Platform build and dependency management across all 5 Hackathon Tracks
+# TECH:                  PEP 621 pyproject.toml, Hatchling, FastAPI, SQLAlchemy 2.0, GeoAlchemy2, pgvector, APScheduler, xarray, rasterio, scikit-learn, anthropic, sentence-transformers, pytest, ruff.
+
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "fisher-safety-backend"
+version = "0.1.0"
+description = "Matsya Coastal Safety App backend: advisories, satellite EO, safety check-ins, WhatsApp, voice and RAG."
+requires-python = ">=3.12"
+dependencies = [
+    # --- Web framework / validation / settings ---
+    "fastapi>=0.110",
+    "uvicorn[standard]>=0.29",
+    "pydantic>=2.6,<3",
+    "pydantic-settings>=2.7,<3",   # >=2.7 needed for NoDecode (CSV CORS_ORIGINS parsing)
+    "python-multipart>=0.0.9",
+    "pyyaml>=6.0",
+    "httpx>=0.27",
+
+    # --- Database: PostgreSQL 16 + PostGIS + pgvector ---
+    "sqlalchemy[asyncio]>=2.0.30,<3",
+    "asyncpg>=0.29",
+    "psycopg[binary]>=3.1",        # sync driver for tooling / Alembic offline use
+    "alembic>=1.13",
+    "geoalchemy2>=0.15",
+    "pgvector>=0.3",
+
+    # --- Auth / security ---
+    "python-jose[cryptography]>=3.3",
+    "passlib[bcrypt]>=1.7.4",
+    "bcrypt>=4.0.1,<4.1",          # passlib 1.7.4 is incompatible with bcrypt>=4.1
+
+    # --- Scheduling ---
+    "apscheduler>=3.10,<4",        # 4.x is a different, pre-release API
+
+    # --- Geospatial / earth observation (pin majors to avoid ABI mismatches with system GDAL) ---
+    "numpy>=2.0,<3",
+    "xarray>=2024.6",
+    "netCDF4>=1.7,<2",
+    "rasterio>=1.4,<2",
+    "shapely>=2.0,<3",
+    "scikit-image>=0.24",
+    "pyproj>=3.6",
+    "scikit-learn>=1.5",
+
+    # --- LLM / embeddings / messaging ---
+    "anthropic>=0.40",
+    "sarvamai>=0.1",
+    "sentence-transformers>=3.0",
+    "twilio>=9.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "pytest-asyncio>=0.23",
+    "ruff>=0.5",
+]
+# Heavy local speech/translation fallbacks (AI4Bharat IndicConformer, IndicTrans2) are opt-in.
+ml-local = [
+    "torch>=2.2",
+    "transformers>=4.40",
+    "sentencepiece>=0.2",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["app"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "ASYNC", "SIM"]
+ignore = ["B008"]  # FastAPI Depends() in argument defaults is idiomatic
+
+[tool.ruff.lint.isort]
+known-first-party = ["app"]

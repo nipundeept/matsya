@@ -1,0 +1,417 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Safe Route Planner — Matsya</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0F2942',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#D1E4FF',
+        'on-primary-container': '#011D35',
+        'secondary': '#49607C',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#E9F1FF',
+        'on-secondary-container': '#19324B',
+        'background': '#F8FAFC',
+        'on-background': '#0F172A',
+        'surface': '#F8FAFC',
+        'on-surface': '#0F172A',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F1F5F9',
+        'surface-container': '#E2E8F0',
+        'surface-container-high': '#CBD5E1',
+        'on-surface-variant': '#334155',
+        'outline': '#64748B',
+        'outline-variant': '#CBD5E1',
+        'safe': '#006E2D',
+        'on-safe': '#FFFFFF',
+        'safe-container': '#DCFCE7',
+        'on-safe-container': '#002109',
+        'emerald-safe': '#16A34A',
+        'caution': '#904D00',
+        'on-caution': '#FFFFFF',
+        'caution-container': '#FEF3C7',
+        'on-caution-container': '#2F1500',
+        'amber-caution': '#D97706',
+        'error': '#DC2626',
+        'on-error': '#FFFFFF',
+        'error-container': '#FEE2E2',
+        'on-error-container': '#7F1D1D',
+        'crimson-danger': '#DC2626',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Noto Sans"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-lg': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&amp;family=Noto+Sans:wght@500;600;700&amp;family=Noto+Sans+Devanagari:wght@500;600;700&amp;family=Noto+Sans+Kannada:wght@500;600;700&amp;family=Noto+Sans+Malayalam:wght@500;600;700&amp;family=Noto+Sans+Tamil:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    body { font-family: "Noto Sans", "Noto Sans Devanagari", "Noto Sans Kannada", "Noto Sans Malayalam", "Noto Sans Tamil", sans-serif; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface antialiased">
+  <div class="min-h-[1024px] flex flex-col bg-surface text-on-surface relative" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Persistent Top Header Bar (Verbatim Shell) -->
+    <header class="sticky top-0 z-30 bg-surface-container-lowest border-b border-outline-variant shadow-sm">
+      <div class="max-w-6xl mx-auto px-page-margin py-gutter-sm flex items-center justify-between gap-gutter-sm">
+        <div class="flex items-center gap-gutter-sm shrink-0">
+          <button id="nav-drawer-open" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="nav-drawer" class="min-h-[48px] min-w-[48px] rounded bg-surface-container-lowest border border-outline-variant text-primary inline-flex items-center justify-center transition-colors duration-state-change ease-state-change hover:bg-surface-container-low focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:scale-[0.98]">
+            <span class="material-symbols-outlined text-[24px]" aria-hidden="true">menu</span>
+          </button>
+          <a href="#home" class="inline-flex items-center gap-gutter-sm min-h-[48px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary rounded">
+            <span class="w-10 h-10 rounded bg-primary text-on-primary inline-flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[22px]" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">anchor</span>
+            </span>
+            <span data-design-text-token="title-lg" class="font-headline text-title-lg text-primary tracking-tight">Matsya</span>
+          </a>
+        </div>
+        <div class="flex items-center gap-gutter-sm shrink-0">
+          <label data-component-id="select-native" data-component-type="select" data-component-variant="native" class="inline-flex items-center">
+            <span data-design-text-token="label-md" class="sr-only font-label text-label-md">Language</span>
+            <select id="lang-switcher" aria-label="Select Language" class="min-h-[48px] pl-gutter-sm pr-gutter-lg py-gutter-xs rounded bg-surface-container-lowest border border-outline-variant text-on-surface font-label text-label-md focus:border-primary focus:ring-2 focus:ring-primary">
+              <option value="en" selected>English</option>
+              <option value="hi">हिन्दी</option>
+              <option value="kn">ಕನ್ನಡ</option>
+              <option value="ml">മലയാളം</option>
+              <option value="ta">தமிழ்</option>
+            </select>
+          </label>
+          <a href="#emergency-sos" data-component-id="button-destructive" data-component-type="button" data-component-variant="destructive" class="min-h-[48px] px-gutter-md py-gutter-sm rounded bg-error text-on-error font-label text-label-lg inline-flex items-center justify-center gap-gutter-xs shadow-sm transition-colors duration-state-change ease-state-change hover:bg-on-error-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-error active:scale-[0.98]">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">emergency</span>
+            <span data-design-text-token="label-lg">SOS</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Desktop Persistent Navigation Strip (Safe Route Active) -->
+      <nav aria-label="Primary features" class="hidden md:block border-t border-outline-variant bg-surface-container-low">
+        <div class="max-w-6xl mx-auto px-page-margin flex items-center gap-gutter-xs overflow-x-auto py-gutter-xs">
+          <a href="#live-tracking" data-nav-key="live" class="min-h-[48px] px-gutter-md rounded inline-flex items-center gap-gutter-xs font-label text-label-md text-on-surface-variant hover:bg-surface-container-lowest hover:text-primary transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">my_location</span>
+            <span data-i18n="nav_live" data-design-text-token="label-md">Live Tracking</span>
+          </a>
+          <a href="#sea-weather" data-nav-key="weather" class="min-h-[48px] px-gutter-md rounded inline-flex items-center gap-gutter-xs font-label text-label-md text-on-surface-variant hover:bg-surface-container-lowest hover:text-primary transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">waves</span>
+            <span data-i18n="nav_weather" data-design-text-token="label-md">Sea Weather</span>
+          </a>
+          <a href="#safe-route" aria-current="page" data-nav-key="route" class="min-h-[48px] px-gutter-md rounded inline-flex items-center gap-gutter-xs font-label text-label-md bg-primary text-on-primary transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">route</span>
+            <span data-i18n="nav_route" data-design-text-token="label-md">Safe Route</span>
+          </a>
+          <a href="#voice-guide" data-nav-key="voice" class="min-h-[48px] px-gutter-md rounded inline-flex items-center gap-gutter-xs font-label text-label-md text-on-surface-variant hover:bg-surface-container-lowest hover:text-primary transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">mic</span>
+            <span data-i18n="nav_voice" data-design-text-token="label-md">Voice Guide</span>
+          </a>
+          <a href="#emergency-sos" data-nav-key="sos" class="min-h-[48px] px-gutter-md rounded inline-flex items-center gap-gutter-xs font-label text-label-md bg-error-container/60 text-on-error-container hover:bg-error-container transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">emergency</span>
+            <span data-i18n="nav_sos" data-design-text-token="label-md">Emergency SOS</span>
+          </a>
+          <a href="#shore-monitor" data-nav-key="shore" class="min-h-[48px] px-gutter-md rounded inline-flex items-center gap-gutter-xs font-label text-label-md text-on-surface-variant hover:bg-surface-container-lowest hover:text-primary transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">cell_tower</span>
+            <span data-i18n="nav_shore" data-design-text-token="label-md">Shore Monitor</span>
+          </a>
+        </div>
+      </nav>
+    </header>
+
+    <!-- Slide-Over Navigation Drawer -->
+    <div id="nav-drawer-backdrop" class="fixed inset-0 z-50 bg-on-surface/50 hidden" aria-hidden="true"></div>
+    <aside id="nav-drawer" aria-label="Feature navigation drawer" class="fixed top-0 left-0 z-50 w-80 max-w-[85vw] min-h-[1024px] bg-surface-container-lowest border-r border-outline-variant shadow-xl p-gutter-md flex flex-col justify-between gap-gutter-lg hidden" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between border-b border-outline-variant pb-gutter-sm">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="w-9 h-9 rounded bg-primary text-on-primary inline-flex items-center justify-center">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">anchor</span>
+            </span>
+            <span data-design-text-token="title-lg" class="font-headline text-title-lg text-primary">Matsya</span>
+          </div>
+          <button id="nav-drawer-close" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Close navigation menu" class="min-h-[48px] min-w-[48px] rounded bg-surface-container-lowest border border-outline-variant text-primary inline-flex items-center justify-center hover:bg-surface-container-low">
+            <span class="material-symbols-outlined text-[24px]" aria-hidden="true">close</span>
+          </button>
+        </div>
+        <nav class="flex flex-col gap-gutter-xs" aria-label="All 6 feature pages">
+          <a href="#live-tracking" class="min-h-[48px] px-gutter-md py-gutter-sm rounded bg-surface-container-low text-on-surface flex items-center gap-gutter-md hover:bg-primary-container">
+            <span class="material-symbols-outlined text-[22px] text-primary" aria-hidden="true">my_location</span>
+            <div class="flex flex-col">
+              <span data-i18n="nav_live" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Live Tracking</span>
+              <span data-bilingual-sub="Live Tracking" data-design-text-token="label-sm" class="bilingual-sub hidden font-label text-label-sm text-on-surface-variant">Live Tracking</span>
+            </div>
+          </a>
+          <a href="#sea-weather" class="min-h-[48px] px-gutter-md py-gutter-sm rounded bg-surface-container-low text-on-surface flex items-center gap-gutter-md hover:bg-primary-container">
+            <span class="material-symbols-outlined text-[22px] text-primary" aria-hidden="true">waves</span>
+            <div class="flex flex-col">
+              <span data-i18n="nav_weather" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Sea Weather</span>
+              <span data-bilingual-sub="Sea Weather" data-design-text-token="label-sm" class="bilingual-sub hidden font-label text-label-sm text-on-surface-variant">Sea Weather</span>
+            </div>
+          </a>
+          <a href="#safe-route" aria-current="page" class="min-h-[48px] px-gutter-md py-gutter-sm rounded bg-primary text-on-primary flex items-center gap-gutter-md">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">route</span>
+            <div class="flex flex-col">
+              <span data-i18n="nav_route" data-design-text-token="label-lg" class="font-label text-label-lg">Safe Route</span>
+              <span data-bilingual-sub="Safe Route" data-design-text-token="label-sm" class="bilingual-sub hidden font-label text-label-sm opacity-90">Safe Route</span>
+            </div>
+          </a>
+          <a href="#voice-guide" class="min-h-[48px] px-gutter-md py-gutter-sm rounded bg-surface-container-low text-on-surface flex items-center gap-gutter-md hover:bg-primary-container">
+            <span class="material-symbols-outlined text-[22px] text-primary" aria-hidden="true">mic</span>
+            <div class="flex flex-col">
+              <span data-i18n="nav_voice" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Voice Guide</span>
+              <span data-bilingual-sub="Voice Guide" data-design-text-token="label-sm" class="bilingual-sub hidden font-label text-label-sm text-on-surface-variant">Voice Guide</span>
+            </div>
+          </a>
+          <a href="#emergency-sos" class="min-h-[48px] px-gutter-md py-gutter-sm rounded bg-error-container text-on-error-container flex items-center gap-gutter-md hover:bg-error hover:text-on-error">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">emergency</span>
+            <div class="flex flex-col">
+              <span data-i18n="nav_sos" data-design-text-token="label-lg" class="font-label text-label-lg">Emergency SOS</span>
+              <span data-bilingual-sub="Emergency SOS" data-design-text-token="label-sm" class="bilingual-sub hidden font-label text-label-sm opacity-90">Emergency SOS</span>
+            </div>
+          </a>
+          <a href="#shore-monitor" class="min-h-[48px] px-gutter-md py-gutter-sm rounded bg-surface-container-low text-on-surface flex items-center gap-gutter-md hover:bg-primary-container">
+            <span class="material-symbols-outlined text-[22px] text-primary" aria-hidden="true">cell_tower</span>
+            <div class="flex flex-col">
+              <span data-i18n="nav_shore" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Shore Monitor</span>
+              <span data-bilingual-sub="Shore Monitor" data-design-text-token="label-sm" class="bilingual-sub hidden font-label text-label-sm text-on-surface-variant">Shore Monitor</span>
+            </div>
+          </a>
+        </nav>
+      </div>
+      <div class="border-t border-outline-variant pt-gutter-md flex items-center justify-between">
+        <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Boat ID: KA-04-MF-218</span>
+        <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="px-gutter-sm py-gutter-xs rounded-full bg-safe-container text-on-safe-container font-label text-label-sm inline-flex items-center gap-gutter-xs">
+          <span class="w-2 h-2 rounded-full bg-emerald-safe" aria-hidden="true"></span>
+          <span data-design-text-token="label-sm">GPS On</span>
+        </span>
+      </div>
+    </aside>
+
+    <!-- Main Content: Safe Route Planner -->
+    <main class="flex-1 w-full max-w-6xl mx-auto px-page-margin pt-gutter-md pb-28 flex flex-col gap-gutter-md">
+
+      <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+        <div class="flex items-center gap-gutter-sm">
+          <h1 data-i18n="nav_route" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Safe Route</h1>
+          <span data-bilingual-sub="Safe Route" data-design-text-token="label-md" class="bilingual-sub hidden font-label text-label-md text-primary">Safe Route</span>
+        </div>
+        <button id="bilingual-toggle" type="button" aria-pressed="false" class="min-h-[48px] px-gutter-md py-gutter-xs rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface font-label text-label-md inline-flex items-center gap-gutter-xs hover:bg-surface-container-low">
+          <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">translate</span>
+          <span data-design-text-token="label-md">Bilingual</span>
+        </button>
+      </div>
+
+      <!-- Active Route Status Banner -->
+      <section aria-live="polite" class="bg-safe-container border-2 border-emerald-safe rounded-lg p-gutter-md flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md">
+          <div class="w-12 h-12 rounded bg-safe text-on-safe flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[28px]" aria-hidden="true">route</span>
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <p id="route-banner-title" data-i18n="route_banner_title" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-safe-container tabular-nums">
+              Clear Path to Karwar Harbour — 4.2 km · 24 min
+            </p>
+            <p data-i18n="route_banner_sub" data-design-text-token="body-md" class="font-body text-body-md text-on-safe-container">
+              Steer 086° East · Route avoids shallow reef and 2.1m swell pocket
+            </p>
+          </div>
+        </div>
+        <button id="voice-nav-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="min-h-[52px] px-gutter-lg py-gutter-sm rounded bg-primary text-on-primary font-label text-label-lg inline-flex items-center justify-center gap-gutter-sm shrink-0 shadow-sm hover:bg-secondary">
+          <span class="material-symbols-outlined text-[24px]" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">navigation</span>
+          <span data-i18n="start_voice_nav" data-design-text-token="label-lg">Start Voice Guidance</span>
+        </button>
+      </section>
+
+      <!-- Route Map Visualization -->
+      <section aria-label="Safe harbour route map" class="bg-surface-container-lowest border-2 border-outline-variant rounded-lg overflow-hidden">
+        <div class="relative w-full h-[360px] sm:h-[420px] bg-primary-container/30">
+          <svg viewBox="0 0 1200 420" preserveAspectRatio="xMidYMid slice" class="w-full h-full" role="img" aria-label="Safe return route avoiding reef hazard">
+            <rect x="0" y="0" width="1200" height="420" fill="#E0F2FE"></rect>
+            <path d="M 960 0 C 930 140, 970 280, 920 420 L 1200 420 L 1200 0 Z" fill="#F1F5F9" stroke="#64748B" stroke-width="3"></path>
+            <!-- Shallow Reef Hazard -->
+            <ellipse cx="580" cy="270" rx="110" ry="52" fill="#FEF3C7" stroke="#D97706" stroke-width="3" stroke-dasharray="8 6"></ellipse>
+            <text x="580" y="275" text-anchor="middle" fill="#904D00" font-family="Inter, sans-serif" font-size="15" font-weight="700">Shallow Reef</text>
+            <!-- Safe Green Route Line -->
+            <path d="M 220 220 Q 480 120 720 155 T 965 210" fill="none" stroke="#16A34A" stroke-width="8" stroke-linecap="round"></path>
+            <path d="M 220 220 Q 480 120 720 155 T 965 210" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-dasharray="10 10"></path>
+            <!-- Boat Start Pin -->
+            <circle cx="220" cy="220" r="14" fill="#0F2942" stroke="#FFFFFF" stroke-width="4"></circle>
+            <rect x="155" y="242" width="130" height="26" rx="6" fill="#0F2942"></rect>
+            <text x="220" y="260" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="13" font-weight="700">Your Boat</text>
+            <!-- Harbour End Pin -->
+            <circle cx="965" cy="210" r="14" fill="#006E2D" stroke="#FFFFFF" stroke-width="4"></circle>
+            <rect x="988" y="196" width="150" height="28" rx="6" fill="#006E2D"></rect>
+            <text x="1063" y="215" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="14" font-weight="700">Karwar Harbour</text>
+          </svg>
+        </div>
+      </section>
+
+      <!-- Harbour Destination Quick-Picks -->
+      <section aria-label="Nearest safe harbours" class="flex flex-col gap-gutter-sm">
+        <h2 data-i18n="harbours_heading" data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Nearest Safe Harbours</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md">
+          <button type="button" class="text-left bg-surface-container-lowest border-2 border-primary rounded-lg p-gutter-md flex items-center justify-between gap-gutter-sm">
+            <div class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Karwar Harbour</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant tabular-nums">4.2 km · 24 min</span>
+            </div>
+            <span class="px-gutter-sm py-gutter-xs rounded-full bg-safe-container text-on-safe-container font-label text-label-sm">Clear</span>
+          </button>
+
+          <button type="button" class="text-left bg-surface-container-lowest border-2 border-outline-variant rounded-lg p-gutter-md flex items-center justify-between gap-gutter-sm hover:border-primary">
+            <div class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Belekeri Jetty</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant tabular-nums">7.8 km · 42 min</span>
+            </div>
+            <span class="px-gutter-sm py-gutter-xs rounded-full bg-safe-container text-on-safe-container font-label text-label-sm">Clear</span>
+          </button>
+
+          <button type="button" class="text-left bg-surface-container-lowest border-2 border-outline-variant rounded-lg p-gutter-md flex items-center justify-between gap-gutter-sm hover:border-primary">
+            <div class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Tadri Port</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant tabular-nums">14.5 km · 1h 15m</span>
+            </div>
+            <span class="px-gutter-sm py-gutter-xs rounded-full bg-caution-container text-on-caution-container font-label text-label-sm">Swell</span>
+          </button>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Persistent Floating Voice Assistant Pill -->
+    <a href="#voice-guide" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" aria-label="Open Voice Assistant" class="fixed bottom-4 right-4 z-40 min-h-[52px] px-gutter-lg py-gutter-sm rounded-full bg-primary text-on-primary font-label text-label-lg inline-flex items-center justify-center gap-gutter-sm shadow-lg border-2 border-surface-container-lowest transition-colors duration-state-change ease-state-change hover:bg-secondary">
+      <span class="material-symbols-outlined text-[22px]" aria-hidden="true" style="font-variation-settings: &#39;FILL&#39; 1;">mic</span>
+      <span data-i18n="voice_pill" data-design-text-token="label-lg">Voice Assistant</span>
+    </a>
+  </div>
+
+  <script>
+    (function () {
+      const TRANSLATIONS = {
+        en: {
+          nav_live: "Live Tracking", nav_weather: "Sea Weather", nav_route: "Safe Route", nav_voice: "Voice Guide", nav_sos: "Emergency SOS", nav_shore: "Shore Monitor",
+          route_banner_title: "Clear Path to Karwar Harbour — 4.2 km · 24 min", route_banner_sub: "Steer 086° East · Route avoids shallow reef and 2.1m swell pocket",
+          start_voice_nav: "Start Voice Guidance", harbours_heading: "Nearest Safe Harbours", voice_pill: "Voice Assistant"
+        },
+        hi: {
+          nav_live: "लाइव ट्रैकिंग", nav_weather: "समुद्री मौसम", nav_route: "सुरक्षित मार्ग", nav_voice: "वॉइस गाइड", nav_sos: "आपातकालीन SOS", nav_shore: "तट निगरानी",
+          route_banner_title: "कारवार बंदरगाह का सुरक्षित रास्ता — 4.2 किमी · 24 मिनट", route_banner_sub: "086° पूर्व की ओर चलें · रास्ता उथली चट्टान से बचाता है",
+          start_voice_nav: "वॉइस गाइड शुरू करें", harbours_heading: "नज़दीकी सुरक्षित बंदरगाह", voice_pill: "वॉइस गाइड"
+        },
+        kn: {
+          nav_live: "ಲೈವ್ ಟ್ರ್ಯಾಕಿಂಗ್", nav_weather: "ಸಮುದ್ರ ಹವಾಮಾನ", nav_route: "ಸುರಕ್ಷಿತ ಮಾರ್ಗ", nav_voice: "ಧ್ವನಿ ಮಾರ್ಗದರ್ಶಿ", nav_sos: "ತುರ್ತು SOS", nav_shore: "ತೀರ ಮೇಲ್ವಿಚಾರಣೆ",
+          route_banner_title: "ಕಾರವಾರ ಬಂದರಿಗೆ ಸುರಕ್ಷಿತ ದಾರಿ — 4.2 ಕಿ.ಮೀ · 24 ನಿಮಿಷ", route_banner_sub: "086° ಪೂರ್ವಕ್ಕೆ ಚಲಿಸಿ · ಆಳವಿಲ್ಲದ ಬಂಡೆ ತಪ್ಪಿಸುತ್ತದೆ",
+          start_voice_nav: "ಧ್ವನಿ ಮಾರ್ಗದರ್ಶನ ಪ್ರಾರಂಭಿಸಿ", harbours_heading: "ಹತ್ತಿರದ ಸುರಕ್ಷಿತ ಬಂದರುಗಳು", voice_pill: "ಧ್ವನಿ ಸಹಾಯಕ"
+        },
+        ml: {
+          nav_live: "ലൈവ് ട്രാക്കിംഗ്", nav_weather: "കടൽ കാലാവസ്ഥ", nav_route: "സുരക്ഷിത പാത", nav_voice: "വോയ്‌സ് ഗൈഡ്", nav_sos: "അടിയന്തര SOS", nav_shore: "തീര നിരീക്ഷണം",
+          route_banner_title: "കാർവാർ തുറമുഖത്തേക്ക് തെളിഞ്ഞ വഴി — 4.2 കി.മീ · 24 മിനിറ്റ്", route_banner_sub: "086° കിഴക്കോട്ട് തിരിക്കുക · പാറക്കെട്ടുകൾ ഒഴിവാക്കുന്നു",
+          start_voice_nav: "വോയ്‌സ് ഗൈഡ് തുടങ്ങുക", harbours_heading: "അടുത്തുള്ള സുരക്ഷിത തുറമുഖങ്ങൾ", voice_pill: "വോയ്‌സ് അസിസ്റ്റന്റ്"
+        },
+        ta: {
+          nav_live: "நேரடி கண்காணிப்பு", nav_weather: "கடல் வானிலை", nav_route: "பாதுகாப்பான வழி", nav_voice: "குரல் வழிகாட்டி", nav_sos: "அவசர SOS", nav_shore: "கடற்கரை கண்காணிப்பு",
+          route_banner_title: "கார்வார் துறைமுகத்திற்கு தெளிவான வழி — 4.2 கி.மீ · 24 நிமிடம்", route_banner_sub: "086° கிழக்கு நோக்கிச் செல்லவும் · ஆழமற்ற பாறை தவிர்க்கப்பட்டது",
+          start_voice_nav: "குரல் வழிகாட்டுதலைத் தொடங்கு", harbours_heading: "அருகிலுள்ள பாதுகாப்பான துறைமுகங்கள்", voice_pill: "குரல் உதவியாளர்"
+        }
+      };
+      let currentLang = "en", showBilingual = false;
+      const langSelect = document.getElementById("lang-switcher");
+      const bilingualBtn = document.getElementById("bilingual-toggle");
+      const drawerOpenBtn = document.getElementById("nav-drawer-open");
+      const drawerCloseBtn = document.getElementById("nav-drawer-close");
+      const drawer = document.getElementById("nav-drawer");
+      const backdrop = document.getElementById("nav-drawer-backdrop");
+
+      function applyLanguage(lang) {
+        currentLang = lang;
+        document.documentElement.lang = lang;
+        const dict = TRANSLATIONS[lang] || TRANSLATIONS.en;
+        document.querySelectorAll("[data-i18n]").forEach(function (el) {
+          const key = el.getAttribute("data-i18n");
+          if (dict[key]) el.textContent = dict[key];
+        });
+        const shouldShow = showBilingual && currentLang !== "en";
+        document.querySelectorAll(".bilingual-sub").forEach(function (el) {
+          el.classList.toggle("hidden", !shouldShow);
+        });
+      }
+      if (langSelect) langSelect.addEventListener("change", function (e) { applyLanguage(e.target.value); });
+      if (bilingualBtn) bilingualBtn.addEventListener("click", function () {
+        showBilingual = !showBilingual;
+        bilingualBtn.setAttribute("aria-pressed", String(showBilingual));
+        bilingualBtn.classList.toggle("bg-primary-container", showBilingual);
+        bilingualBtn.classList.toggle("border-primary", showBilingual);
+        applyLanguage(currentLang);
+      });
+      function setDrawer(open) {
+        drawer.classList.toggle("hidden", !open);
+        backdrop.classList.toggle("hidden", !open);
+        drawerOpenBtn.setAttribute("aria-expanded", String(open));
+      }
+      if (drawerOpenBtn) drawerOpenBtn.addEventListener("click", function () { setDrawer(true); });
+      if (drawerCloseBtn) drawerCloseBtn.addEventListener("click", function () { setDrawer(false); });
+      if (backdrop) backdrop.addEventListener("click", function () { setDrawer(false); });
+    })();
+  </script>
+
+
+</body></html>

@@ -1,0 +1,231 @@
+# FILE:                  backend/config/intent_training.yaml
+# PURPOSE:               Multilingual labeled training utterances (`kn`, `en`, `hi`) for the local `scikit-learn` intent classifier.
+# FEATURES:              Voice assistant intent routing (F5), WhatsApp free-text/voice safety Q&A (F23)
+# TECH:                  YAML dataset consumed by `scripts/train_intent_classifier.py` and `voice_rag/intent.py`.
+# CONTENTS TO IMPLEMENT:
+#   - `intents`:
+#     * `status_check`: queries like "Can I go out at Malpe tomorrow 6 AM?" in `kn`, `en`, `hi`
+#     * `bloom_query`: queries like "Is there an algal bloom near Karwar?" in `kn`, `en`, `hi`
+#     * `fish_zone_query`: queries like "Where are fish likely today?" in `kn`, `en`, `hi`
+#     * `sos`: distress / emergency / help phrases in `kn`, `en`, `hi`
+#     * `safe_route`: "route to safe harbour", "nearest shelter" phrases in `kn`, `en`, `hi`
+#     * `account_action`: change site, language, alert time, phone number, unsubscribe in `kn`, `en`, `hi`
+#     * `general_rag`: fishing ban rules, CRZ, welfare schemes, general marine safety questions in `kn`, `en`, `hi`
+# INPUTS:                Read by `scripts/train_intent_classifier.py`.
+# OUTPUTS:               Trained TF-IDF / character n-gram + linear/logistic classifier artifact for low-latency intent routing.
+# CONNECTS TO:           backend/scripts/train_intent_classifier.py, backend/app/voice_rag/intent.py, backend/app/whatsapp/state_machine.py.
+# DATA NOTES:            Include Romanized Kannada (Kanglish) as well as Kannada script (`kn`) utterances to handle WhatsApp text typing habits.
+# GOTCHAS:               Emergency `sos` intent must have high recall and low false-negative rate; confirm destructive/SOS actions via interactive confirmation where appropriate.
+# TODO:                  1) Curate balanced `kn`, Romanized `kn`, `en`, and `hi` utterances per intent 2) Run `train_intent_classifier.py` to build artifact.
+
+intents:
+  status_check:
+    en:
+      - "Can I go out at Malpe tomorrow 6 AM?"
+      - "Is it safe to go fishing at Karwar today?"
+      - "What is the sea condition in Mangalore right now?"
+      - "Are waves high near Honnavar this evening?"
+      - "Should we stay ashore at Bhatkal tomorrow morning?"
+      - "Give me today's go or no-go status for Gangolli"
+    kn:
+      - "ನಾಳೆ ಬೆಳಗ್ಗೆ 6 ಗಂಟೆಗೆ ಮಲ್ಪೆಯಲ್ಲಿ ಸಮುದ್ರಕ್ಕೆ ಹೋಗಬಹುದಾ?"
+      - "ಇಂದು ಕಾರವಾರದಲ್ಲಿ ಮೀನುಗಾರಿಕೆಗೆ ಹೋಗುವುದು ಸುರಕ್ಷಿತವೇ?"
+      - "ಮಂಗಳೂರಿನಲ್ಲಿ ಈಗ ಸಮುದ್ರದ ಸ್ಥಿತಿ ಹೇಗಿದೆ?"
+      - "ಇಂದು ಸಂಜೆ ಹೊನ್ನಾವರ ಹತ್ತಿರ ಅಲೆಗಳು ಹೆಚ್ಚಾಗಿವೆಯೇ?"
+      - "ನಾಳೆ ಬೆಳಗ್ಗೆ ಭಟ್ಕಳದಲ್ಲಿ ದೋಣಿ ತೆಗೆದುಕೊಂಡು ಹೋಗಬಹುದಾ?"
+      - "ಗಂಗೊಳ್ಳಿಯ ಇಂದಿನ ಸಮುದ್ರ ಎಚ್ಚರಿಕೆ ಸ್ಥಿತಿ ತಿಳಿಸಿ"
+    kn_roman:
+      - "Naale belagge 6 gantega Malpeyalli samudrakke hogabahuda?"
+      - "Ivattu Karwaralli meenugarikege hogodu safe aa?"
+      - "Mangaluralli eega samudra hegide?"
+      - "Ivattu sanje Honnavara hattira alegalu jaasti ideya?"
+      - "Naale belagge Bhatkalalli boat tegondu hogabahuda?"
+      - "Gangolli ivattina go no-go status heli"
+    hi:
+      - "क्या मैं कल सुबह 6 बजे मालपे में समुद्र में जा सकता हूँ?"
+      - "क्या आज कारवार में मछली पकड़ने जाना सुरक्षित है?"
+      - "अभी मंगलुरु में समुद्र की स्थिति कैसी है?"
+      - "क्या आज शाम होन्नावर के पास लहरें तेज़ हैं?"
+      - "क्या कल सुबह भटकल में नाव लेकर जा सकते हैं?"
+      - "गंगोली के लिए आज की समुद्र चेतावनी स्थिति बताएं"
+
+  bloom_query:
+    en:
+      - "Is there an algal bloom near Karwar?"
+      - "Any red tide or green bloom reported near Malpe?"
+      - "Did satellites detect harmful algae off Mangalore coast?"
+      - "Check algal bloom alert for Kumta today"
+      - "Is the water safe from toxic bloom near Tadri?"
+      - "Show bloom watch status for Karnataka coast"
+    kn:
+      - "ಕಾರವಾರದ ಹತ್ತಿರ ಪಾಚಿ ಬೆಳವಣಿಗೆ (ಆಲ್ಗಲ್ ಬ್ಲೂಮ್) ಇದೆಯೇ?"
+      - "ಮಲ್ಪೆ ಬಳಿ ಕೆಂಪು ಅಲೆ ಅಥವಾ ಪಾಚಿ ಕಾಣಿಸಿಕೊಂಡಿದೆಯೇ?"
+      - "ಮಂಗಳೂರು ಕರಾವಳಿಯಲ್ಲಿ ಉಪಗ್ರಹದಿಂದ ಹಾನಿಕಾರಕ ಪಾಚಿ ಪತ್ತೆಯಾಗಿದೆಯೇ?"
+      - "ಕುಮಟಾದ ಇಂದಿನ ಆಲ್ಗಲ್ ಬ್ಲೂಮ್ ಎಚ್ಚರಿಕೆ ಪರಿಶೀಲಿಸಿ"
+      - "ತದಡಿ ಹತ್ತಿರ ವಿಷಕಾರಿ ಪಾಚಿ ಸಮಸ್ಯೆ ಇದೆಯೇ?"
+      - "ಕರ್ನಾಟಕ ಕರಾವಳಿಯ ಪಾಚಿ ವೀಕ್ಷಣೆ ಸ್ಥಿತಿ ತೋರಿಸಿ"
+    kn_roman:
+      - "Karwar hattira algal bloom ideya?"
+      - "Malpe bali red tide athva paachi kanisikondideya?"
+      - "Mangaluru karavaliyalli satellite ninda bloom detect aagideya?"
+      - "Kumta ivattina algal bloom alert check maadi"
+      - "Tadri hattira vishakari paachi samasye ideya?"
+      - "Karnataka coast bloom watch status torsi"
+    hi:
+      - "क्या कारवार के पास शैवाल प्रस्फुटन (एल्गल ब्लूम) है?"
+      - "क्या मालपे के पास लाल ज्वार या काई की सूचना है?"
+      - "क्या सैटेलाइट ने मंगलुरु तट के पास हानिकारक शैवाल देखा है?"
+      - "आज कुमटा के लिए एल्गल ब्लूम अलर्ट जांचें"
+      - "क्या तदरी के पास जहरीले शैवाल का खतरा है?"
+      - "कर्नाटक तट की ब्लूम वॉच स्थिति दिखाएं"
+
+  fish_zone_query:
+    en:
+      - "Where are fish likely today?"
+      - "Show potential fishing zones near Malpe"
+      - "Any PFZ advisory or ocean fronts near Karwar today?"
+      - "Where is good chlorophyll and fish activity off Mangalore?"
+      - "Which direction from Honnavar has fish aggregation hints?"
+      - "Check today's satellite fish zone map"
+    kn:
+      - "ಇಂದು ಮೀನುಗಳು ಎಲ್ಲಿ ಸಿಗುವ ಸಾಧ್ಯತೆ ಇದೆ?"
+      - "ಮಲ್ಪೆ ಹತ್ತಿರ ಮೀನುಗಾರಿಕೆ ವಲಯಗಳನ್ನು ತೋರಿಸಿ"
+      - "ಇಂದು ಕಾರವಾರ ಬಳಿ ಪಿಎಫ್‌ಝಡ್ ಸಲಹೆ ಅಥವಾ ಸಮುದ್ರ ಮುಂಭಾಗ ಇದೆಯೇ?"
+      - "ಮಂಗಳೂರು ಕರಾವಳಿಯಲ್ಲಿ ಉತ್ತಮ ಮೀನು ಚಟುವಟಿಕೆ ಎಲ್ಲಿದೆ?"
+      - "ಹೊನ್ನಾವರದಿಂದ ಯಾವ ದಿಕ್ಕಿನಲ್ಲಿ ಮೀನು ಗುಂಪು ಸುಳಿವು ಇದೆ?"
+      - "ಇಂದಿನ ಉಪಗ್ರಹ ಮೀನು ವಲಯ ನಕ್ಷೆ ಪರಿಶೀಲಿಸಿ"
+    kn_roman:
+      - "Ivattu meenugalu elli siguvudakke saadhyate ide?"
+      - "Malpe hattira fish zone galanna torsi"
+      - "Ivattu Karwar bali PFZ advisory athva ocean front ideya?"
+      - "Mangaluru coast alli olle meenu activity ellide?"
+      - "Honnavaradinda yaava dikkinalli fish aggregation hint ide?"
+      - "Ivattina satellite fish zone map check maadi"
+    hi:
+      - "आज मछलियाँ कहाँ मिलने की संभावना है?"
+      - "मालपे के पास संभावित मछली पकड़ने के क्षेत्र दिखाएं"
+      - "क्या आज कारवार के पास कोई पीएफजेड सलाह या ओशन फ्रंट है?"
+      - "मंगलुरु तट के पास अच्छी मछली गतिविधि कहाँ है?"
+      - "होन्नावर से किस दिशा में मछलियों के जमाव के संकेत हैं?"
+      - "आज का सैटेलाइट फिश जोन मैप जांचें"
+
+  sos:
+    en:
+      - "SOS help our boat is taking on water"
+      - "Emergency engine failure near Malpe send help"
+      - "Mayday we are drifting in rough sea"
+      - "Need immediate rescue coast guard helpline"
+      - "Trigger SOS alert to my emergency contacts"
+      - "We are capsizing please help urgently"
+    kn:
+      - "ತುರ್ತು ಸಹಾಯ ಬೇಕು ನಮ್ಮ ದೋಣಿಯಲ್ಲಿ ನೀರು ತುಂಬುತ್ತಿದೆ"
+      - "ಅಪಾಯ ಮಲ್ಪೆ ಹತ್ತಿರ ಎಂಜಿನ್ ಕೆಟ್ಟು ನಿಂತಿದೆ ಸಹಾಯ ಕಳುಹಿಸಿ"
+      - "ತಕ್ಷಣ ರಕ್ಷಣೆ ಬೇಕು ನಾವು ಪ್ರಕ್ಷುಬ್ಧ ಸಮುದ್ರದಲ್ಲಿ ಕೊಚ್ಚಿ ಹೋಗುತ್ತಿದ್ದೇವೆ"
+      - "ಕೋಸ್ಟ್ ಗಾರ್ಡ್ ತುರ್ತು ಸಹಾಯವಾಣಿ ಬೇಕು"
+      - "ನನ್ನ ತುರ್ತು ಸಂಪರ್ಕಗಳಿಗೆ ತಕ್ಷಣ ಎಸ್‌ಒಎಸ್ ಸಂದೇಶ ಕಳುಹಿಸಿ"
+      - "ದೋಣಿ ಮುಳುಗುತ್ತಿದೆ ದಯವಿಟ್ಟು ಬೇಗ ಸಹಾಯ ಮಾಡಿ"
+    kn_roman:
+      - "SOS sahaya maadi namma boat alli neeru tumbtide"
+      - "Emergency Malpe hattira engine fail aagide help kalsi"
+      - "Apaya naavu rough sea alli drift aagtiddive rescue beku"
+      - "Immediate coast guard rescue helpline beku"
+      - "Nanna emergency contacts ge SOS alert kalsi"
+      - "Boat mulugtide dayavittu bega sahaya maadi"
+    hi:
+      - "एसओएस मदद करें हमारी नाव में पानी भर रहा है"
+      - "आपातकाल मालपे के पास इंजन खराब हो गया है मदद भेजें"
+      - "बचाव चाहिए हम तेज समुद्र में बह रहे हैं"
+      - "तुरंत कोस्ट गार्ड बचाव हेल्पलाइन चाहिए"
+      - "मेरे आपातकालीन संपर्कों को तुरंत एसओएस अलर्ट भेजें"
+      - "हमारी नाव डूब रही है कृपया तुरंत मदद करें"
+
+  safe_route:
+    en:
+      - "Give me route to the nearest safe harbour"
+      - "Where is the closest shelter from my current location?"
+      - "Guide me safely back to shore"
+      - "Nearest safe landing site avoiding rough zones"
+      - "Navigate to closest relief shelter near Bhatkal"
+      - "Which harbour is safest to dock right now?"
+    kn:
+      - "ಹತ್ತಿರದ ಸುರಕ್ಷಿತ ಬಂದರಿಗೆ ದಾರಿ ತೋರಿಸಿ"
+      - "ನನ್ನ ಈಗಿನ ಸ್ಥಳದಿಂದ ಅತ್ಯಂತ ಹತ್ತಿರದ ಆಶ್ರಯ ಎಲ್ಲಿದೆ?"
+      - "ದಡಕ್ಕೆ ಸುರಕ್ಷಿತವಾಗಿ ಮರಳಲು ಮಾರ್ಗದರ್ಶನ ನೀಡಿ"
+      - "ಅಪಾಯದ ವಲಯ ತಪ್ಪಿಸಿ ಹತ್ತಿರದ ಸುರಕ್ಷಿತ ಲ್ಯಾಂಡಿಂಗ್ ಸ್ಥಳ ತಿಳಿಸಿ"
+      - "ಭಟ್ಕಳ ಹತ್ತಿರದ ಸುರಕ್ಷಿತ ಆಶ್ರಯಕ್ಕೆ ಮಾರ್ಗ ತೋರಿಸಿ"
+      - "ಈಗ ದೋಣಿ ನಿಲ್ಲಿಸಲು ಯಾವ ಬಂದರು ಹೆಚ್ಚು ಸುರಕ್ಷಿತವಾಗಿದೆ?"
+    kn_roman:
+      - "Hattirada safe harbour ge route torsi"
+      - "Nanna eegina location inda closest shelter ellide?"
+      - "Dadakke safely vaapas baralu route heli"
+      - "Danger zone avoid maadi hattirada safe landing site torsi"
+      - "Bhatkal hattirada relief shelter ge daari torsi"
+      - "Eega boat nillisalu yaava harbour tumbha safe ide?"
+    hi:
+      - "निकटतम सुरक्षित बंदरगाह का रास्ता बताएं"
+      - "मेरी वर्तमान जगह से सबसे नजदीकी आश्रय कहाँ है?"
+      - "मुझे सुरक्षित किनारे वापस जाने का मार्गदर्शन दें"
+      - "खतरनाक क्षेत्र से बचते हुए नजदीकी सुरक्षित लैंडिंग साइट बताएं"
+      - "भटकल के पास सबसे नजदीकी राहत आश्रय का रास्ता दिखाएं"
+      - "अभी नाव लगाने के लिए कौन सा बंदरगाह सबसे सुरक्षित है?"
+
+  account_action:
+    en:
+      - "Change my home landing site to Karwar"
+      - "Switch my language to Kannada"
+      - "Set my daily alert time to 5:30 AM"
+      - "I want to update my phone number"
+      - "Unsubscribe from daily WhatsApp alerts"
+      - "Add or remove my emergency contact"
+    kn:
+      - "ನನ್ನ ಮುಖ್ಯ ಲ್ಯಾಂಡಿಂಗ್ ಸ್ಥಳವನ್ನು ಕಾರವಾರಕ್ಕೆ ಬದಲಾಯಿಸಿ"
+      - "ನನ್ನ ಭಾಷೆಯನ್ನು ಕನ್ನಡಕ್ಕೆ ಬದಲಿಸಿ"
+      - "ನನ್ನ ದೈನಂದಿನ ಎಚ್ಚರಿಕೆ ಸಮಯವನ್ನು ಬೆಳಗ್ಗೆ 5:30ಕ್ಕೆ ಹೊಂದಿಸಿ"
+      - "ನನ್ನ ಫೋನ್ ನಂಬರ್ ಬದಲಾಯಿಸಬೇಕು"
+      - "ದೈನಂದಿನ ವಾಟ್ಸಾಪ್ ಎಚ್ಚರಿಕೆಗಳನ್ನು ನಿಲ್ಲಿಸಿ"
+      - "ನನ್ನ ತುರ್ತು ಸಂಪರ್ಕವನ್ನು ಸೇರಿಸಿ ಅಥವಾ ತೆಗೆಯಿರಿ"
+    kn_roman:
+      - "Nanna home landing site na Karwar ge change maadi"
+      - "Nanna language na Kannada ge badalisi"
+      - "Daily alert time na belagge 5:30 ge set maadi"
+      - "Nanna phone number update maadbeku"
+      - "Daily WhatsApp alerts ninda unsubscribe maadi"
+      - "Nanna emergency contact add athva remove maadi"
+    hi:
+      - "मेरी होम लैंडिंग साइट को कारवार में बदलें"
+      - "मेरी भाषा को कन्नड़ में बदलें"
+      - "मेरा दैनिक अलर्ट समय सुबह 5:30 बजे सेट करें"
+      - "मुझे अपना फोन नंबर बदलना है"
+      - "दैनिक व्हाट्सएप अलर्ट बंद करें"
+      - "मेरा आपातकालीन संपर्क जोड़ें या हटाएं"
+
+  general_rag:
+    en:
+      - "When is the monsoon fishing ban in Karnataka?"
+      - "What are the CRZ rules for coastal fishermen?"
+      - "Tell me about government marine fisher welfare schemes"
+      - "How do I apply for diesel subsidy or boat insurance?"
+      - "What lifejacket and VHF safety equipment is recommended?"
+      - "What should fishermen do during a cyclone warning?"
+    kn:
+      - "ಕರ್ನಾಟಕದಲ್ಲಿ ಮುಂಗಾರು ಮೀನುಗಾರಿಕೆ ನಿಷೇಧ ಯಾವಾಗ ಇರುತ್ತದೆ?"
+      - "ಕರಾವಳಿ ಮೀನುಗಾರರಿಗೆ ಸಿಆರ್‌ಝಡ್ ನಿಯಮಗಳು ಯಾವುವು?"
+      - "ಮೀನುಗಾರರ ಸರ್ಕಾರಿ ಕಲ್ಯಾಣ ಯೋಜನೆಗಳ ಬಗ್ಗೆ ತಿಳಿಸಿ"
+      - "ಡೀಸೆಲ್ ಸಬ್ಸಿಡಿ ಅಥವಾ ದೋಣಿ ವಿಮೆಗೆ ಹೇಗೆ ಅರ್ಜಿ ಸಲ್ಲಿಸಬೇಕು?"
+      - "ಲೈಫ್ ಜಾಕೆಟ್ ಮತ್ತು ವಿಎಚ್‌ಎಫ್ ಸುರಕ್ಷತಾ ಸಾಧನಗಳ ಬಗ್ಗೆ ಮಾಹಿತಿ ನೀಡಿ"
+      - "ಚಂಡಮಾರುತ ಎಚ್ಚರಿಕೆ ಬಂದಾಗ ಮೀನುಗಾರರು ಏನು ಮಾಡಬೇಕು?"
+    kn_roman:
+      - "Karnataka dalli monsoon fishing ban yaavaga irutte?"
+      - "Coastal fishermen ge CRZ rules yavuvu?"
+      - "Government marine fisher welfare schemes bagge heli"
+      - "Diesel subsidy athva boat insurance ge hege apply maadodu?"
+      - "Lifejacket mattu VHF safety equipment bagge tilisi"
+      - "Cyclone warning bandaga fishermen enu maadbeku?"
+    hi:
+      - "कर्नाटक में मानसून मछली पकड़ने पर प्रतिबंध कब होता है?"
+      - "तटीय मछुआरों के लिए सीआरजेड नियम क्या हैं?"
+      - "सरकारी समुद्री मछुआरा कल्याण योजनाओं के बारे में बताएं"
+      - "डीजल सब्सिडी या नाव बीमा के लिए आवेदन कैसे करें?"
+      - "कौन से लाइफजैकेट और वीएचएफ सुरक्षा उपकरण अनुशंसित हैं?"
+      - "चक्रवात की चेतावनी के दौरान मछुआरों को क्या करना चाहिए?"
+

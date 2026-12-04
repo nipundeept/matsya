@@ -1,0 +1,249 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 920" width="1400" height="920" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#0b1324"/>
+      <stop offset="100%" stop-color="#111c33"/>
+    </linearGradient>
+    <marker id="arrowLight" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#94a3b8"/>
+    </marker>
+    <marker id="arrowBlue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#60a5fa"/>
+    </marker>
+    <marker id="arrowTeal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2dd4bf"/>
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399"/>
+    </marker>
+    <marker id="arrowAmber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24"/>
+    </marker>
+    <marker id="arrowPurple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#c084fc"/>
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1400" height="920" fill="url(#bgGrad)"/>
+
+  <!-- Header & Legend -->
+  <text x="40" y="38" fill="#f8fafc" font-size="22" font-weight="700">Fisher Safety App — 5-Tier Dual-Channel System Architecture</text>
+  <text x="40" y="60" fill="#94a3b8" font-size="13">Karnataka Coast (Kannada-First) • Deterministic Marine Safety • Space/EO Advisory • Grounded Voice/RAG • Local-First Docker</text>
+
+  <!-- Track Legend Pills -->
+  <g transform="translate(730, 22)">
+    <rect x="0" y="0" width="122" height="24" rx="12" fill="#1e3a8a" stroke="#60a5fa" stroke-width="1"/>
+    <text x="61" y="16" fill="#dbeafe" font-size="11" font-weight="600" text-anchor="middle">Track 1: Advisory</text>
+
+    <rect x="130" y="0" width="122" height="24" rx="12" fill="#134e4a" stroke="#2dd4bf" stroke-width="1"/>
+    <text x="191" y="16" fill="#ccfbf1" font-size="11" font-weight="600" text-anchor="middle">Track 2: Space/EO</text>
+
+    <rect x="260" y="0" width="122" height="24" rx="12" fill="#064e3b" stroke="#34d399" stroke-width="1"/>
+    <text x="321" y="16" fill="#d1fae5" font-size="11" font-weight="600" text-anchor="middle">Track 3: Safety</text>
+
+    <rect x="390" y="0" width="122" height="24" rx="12" fill="#78350f" stroke="#fbbf24" stroke-width="1"/>
+    <text x="451" y="16" fill="#fef3c7" font-size="11" font-weight="600" text-anchor="middle">Track 4: WA/RAG</text>
+
+    <rect x="520" y="0" width="110" height="24" rx="12" fill="#4c1d95" stroke="#c084fc" stroke-width="1"/>
+    <text x="575" y="16" fill="#f3e8ff" font-size="11" font-weight="600" text-anchor="middle">Track 5: Platform</text>
+  </g>
+
+  <!-- TIER 1: USER CHANNELS -->
+  <text x="40" y="90" fill="#cbd5e1" font-size="12" font-weight="700" letter-spacing="1">TIER 1 — USER CHANNELS (TWO CHANNELS, ONE CORE)</text>
+
+  <rect x="40" y="100" width="630" height="72" rx="10" fill="#172554" stroke="#3b82f6" stroke-width="1.5"/>
+  <text x="60" y="125" fill="#eff6ff" font-size="15" font-weight="700">Mobile-First Web App (Future PWA)</text>
+  <text x="60" y="145" fill="#bfdbfe" font-size="12">• JWT Auth via WhatsApp Login (F26) • Low-Bandwidth REST + ETag (F7) • Offline Cache</text>
+  <text x="60" y="162" fill="#bfdbfe" font-size="12">• Traffic-Light Card (F1) • Interactive EO/Cyclone Map (F8–F15) • Mic Voice &amp; SOS Hub</text>
+
+  <rect x="730" y="100" width="630" height="72" rx="10" fill="#451a03" stroke="#f59e0b" stroke-width="1.5"/>
+  <text x="750" y="125" fill="#fffbeb" font-size="15" font-weight="700">WhatsApp Cloud API + Twilio SMS Fallback</text>
+  <text x="750" y="145" fill="#fde68a" font-size="12">• Kannada/English/Hindi Voice Notes &amp; Concise ~3-Line Interactive Buttons/Lists (F22–F25)</text>
+  <text x="750" y="162" fill="#fde68a" font-size="12">• GPS Pins for Safe Route (F19) • Meta Approved Templates (F3, F4, F16, F18) + SMS Fallback</text>
+
+  <!-- Arrows Tier 1 -> Tier 2 -->
+  <line x1="250" y1="172" x2="250" y2="206" stroke="#60a5fa" stroke-width="2" marker-end="url(#arrowBlue)"/>
+  <line x1="1040" y1="172" x2="700" y2="206" stroke="#fbbf24" stroke-width="2" marker-end="url(#arrowAmber)"/>
+
+  <!-- TIER 2: API & EDGE GATEWAY -->
+  <text x="40" y="198" fill="#cbd5e1" font-size="12" font-weight="700" letter-spacing="1">TIER 2 — API &amp; EDGE GATEWAY (FASTAPI / UVICORN SINGLE WORKER)</text>
+  <rect x="40" y="208" width="1320" height="78" rx="10" fill="#1e293b" stroke="#64748b" stroke-width="1.5"/>
+
+  <rect x="58" y="220" width="420" height="54" rx="7" fill="#0f172a" stroke="#3b82f6" stroke-width="1.2"/>
+  <text x="74" y="242" fill="#93c5fd" font-size="13" font-weight="700">/api/v1/* Versioned REST API (openapi.yaml)</text>
+  <text x="74" y="261" fill="#cbd5e1" font-size="11">JWT Bearer Auth • ETag / Cache-Control • CORS_ORIGINS</text>
+
+  <rect x="496" y="220" width="420" height="54" rx="7" fill="#0f172a" stroke="#f59e0b" stroke-width="1.2"/>
+  <text x="512" y="242" fill="#fcd34d" font-size="13" font-weight="700">/webhooks/whatsapp (GET Challenge / POST Events)</text>
+  <text x="512" y="261" fill="#cbd5e1" font-size="11">X-Hub-Signature-256 HMAC • wa_message_id Dedup • 200 OK</text>
+
+  <rect x="934" y="220" width="240" height="54" rx="7" fill="#0f172a" stroke="#c084fc" stroke-width="1.2"/>
+  <text x="950" y="242" fill="#d8b4fe" font-size="13" font-weight="700">/admin/* Protected</text>
+  <text x="950" y="261" fill="#cbd5e1" font-size="11">X-Admin-API-Key • Seed/RAG/Ops</text>
+
+  <rect x="1192" y="220" width="150" height="54" rx="7" fill="#0f172a" stroke="#94a3b8" stroke-width="1.2"/>
+  <text x="1267" y="242" fill="#e2e8f0" font-size="13" font-weight="700" text-anchor="middle">/health</text>
+  <text x="1267" y="261" fill="#cbd5e1" font-size="11" text-anchor="middle">DB + Scheduler</text>
+
+  <!-- Arrows Tier 2 -> Tier 3 -->
+  <line x1="197" y1="286" x2="197" y2="322" stroke="#60a5fa" stroke-width="2" marker-end="url(#arrowBlue)"/>
+  <line x1="532" y1="286" x2="532" y2="322" stroke="#2dd4bf" stroke-width="2" marker-end="url(#arrowTeal)"/>
+  <line x1="867" y1="286" x2="867" y2="322" stroke="#34d399" stroke-width="2" marker-end="url(#arrowGreen)"/>
+  <line x1="1202" y1="286" x2="1202" y2="322" stroke="#fbbf24" stroke-width="2" marker-end="url(#arrowAmber)"/>
+
+  <!-- TIER 3: VERTICAL DOMAIN MODULES -->
+  <text x="40" y="314" fill="#cbd5e1" font-size="12" font-weight="700" letter-spacing="1">TIER 3 — VERTICAL DOMAIN MODULES (PARALLEL HACKATHON TRACKS)</text>
+
+  <!-- Track 1 Column -->
+  <rect x="40" y="324" width="315" height="238" rx="10" fill="#172554" stroke="#60a5fa" stroke-width="1.8"/>
+  <text x="56" y="348" fill="#dbeafe" font-size="14" font-weight="700">Track 1: advisory/ &amp; alerts/</text>
+  <rect x="245" y="332" width="94" height="20" rx="5" fill="#dc2626"/>
+  <text x="292" y="346" fill="#ffffff" font-size="10" font-weight="700" text-anchor="middle">ZERO LLM</text>
+
+  <rect x="56" y="362" width="283" height="44" rx="6" fill="#0f172a" stroke="#3b82f6" stroke-width="1"/>
+  <text x="68" y="380" fill="#93c5fd" font-size="12" font-weight="600">quality.py — Freshness &amp; Anomaly Gate (F2)</text>
+  <text x="68" y="397" fill="#cbd5e1" font-size="10.5">Range checks, MAX_FORECAST_AGE_H -&gt; NO_DATA</text>
+
+  <rect x="56" y="414" width="283" height="44" rx="6" fill="#0f172a" stroke="#3b82f6" stroke-width="1"/>
+  <text x="68" y="432" fill="#93c5fd" font-size="12" font-weight="600">rules.py &amp; rating.py — Rules Engine (F1, F12)</text>
+  <text x="68" y="449" fill="#cbd5e1" font-size="10.5">Worst-factor GO/CAUTION/NO_GO + Calm/Mod/Rough</text>
+
+  <rect x="56" y="466" width="283" height="44" rx="6" fill="#0f172a" stroke="#3b82f6" stroke-width="1"/>
+  <text x="68" y="484" fill="#93c5fd" font-size="12" font-weight="600">templates.py &amp; alerts/ — Dispatch (F3, F4)</text>
+  <text x="68" y="501" fill="#cbd5e1" font-size="10.5">Template-only kn/en/hi, Daily + Urgent NO_GO</text>
+
+  <text x="56" y="532" fill="#93c5fd" font-size="10.5">• Compact ETag summary (F7)</text>
+  <text x="56" y="548" fill="#93c5fd" font-size="10.5">• Mandatory provenance &amp; official disclaimers</text>
+
+  <!-- Track 2 Column -->
+  <rect x="375" y="324" width="315" height="238" rx="10" fill="#134e4a" stroke="#2dd4bf" stroke-width="1.8"/>
+  <text x="391" y="348" fill="#ccfbf1" font-size="14" font-weight="700">Track 2: satellite/</text>
+  <rect x="515" y="332" width="160" height="20" rx="5" fill="#0f766e" stroke="#5eead4" stroke-width="0.8"/>
+  <text x="595" y="346" fill="#f0fdfa" font-size="9.5" font-weight="700" text-anchor="middle">INFO ONLY — NO RISK OVERRIDE</text>
+
+  <rect x="391" y="362" width="283" height="44" rx="6" fill="#0f172a" stroke="#14b8a6" stroke-width="1"/>
+  <text x="403" y="380" fill="#5eead4" font-size="12" font-weight="600">layers.py &amp; fronts.py (F8, F9)</text>
+  <text x="403" y="397" fill="#cbd5e1" font-size="10.5">SST/Chl-a tiles &amp; Sobel thermal fronts ("front detected")</text>
+
+  <rect x="391" y="414" width="283" height="44" rx="6" fill="#0f172a" stroke="#14b8a6" stroke-width="1"/>
+  <text x="403" y="432" fill="#5eead4" font-size="12" font-weight="600">fish_index.py — Habitat &amp; PFZ (F10, F11)</text>
+  <text x="403" y="449" fill="#cbd5e1" font-size="10.5">Non-official candidate zones + INCOIS PFZ display</text>
+
+  <rect x="391" y="466" width="283" height="44" rx="6" fill="#0f172a" stroke="#14b8a6" stroke-width="1"/>
+  <text x="403" y="484" fill="#5eead4" font-size="12" font-weight="600">bloom.py — HAB Watch (F15)</text>
+  <text x="403" y="501" fill="#cbd5e1" font-size="10.5">"possible bloom" / "no clear pass" (never alters risk)</text>
+
+  <text x="391" y="532" fill="#99f6e4" font-size="10.5">• cyclones.py: IMD tracks + cloud overlay (F13)</text>
+  <text x="391" y="548" fill="#99f6e4" font-size="10.5">• provenance.py: "satellite data used today" (F14)</text>
+
+  <!-- Track 3 Column -->
+  <rect x="710" y="324" width="315" height="238" rx="10" fill="#064e3b" stroke="#34d399" stroke-width="1.8"/>
+  <text x="726" y="348" fill="#d1fae5" font-size="14" font-weight="700">Track 3: safety/ &amp; users/</text>
+  <rect x="898" y="332" width="112" height="20" rx="5" fill="#047857" stroke="#6ee7b7" stroke-width="0.8"/>
+  <text x="954" y="346" fill="#ecfdf5" font-size="9.5" font-weight="700" text-anchor="middle">OPT-IN ENFORCED</text>
+
+  <rect x="726" y="362" width="283" height="44" rx="6" fill="#0f172a" stroke="#10b981" stroke-width="1"/>
+  <text x="738" y="380" fill="#6ee7b7" font-size="12" font-weight="600">sos.py &amp; helplines.py (F16, F17, F18)</text>
+  <text x="738" y="397" fill="#cbd5e1" font-size="10.5">SOS to ACTIVE YES contacts + cancel + tap-to-call</text>
+
+  <rect x="726" y="414" width="283" height="44" rx="6" fill="#0f172a" stroke="#10b981" stroke-width="1"/>
+  <text x="738" y="432" fill="#6ee7b7" font-size="12" font-weight="600">routing.py &amp; geofence.py (F19, F21)</text>
+  <text x="738" y="449" fill="#cbd5e1" font-size="10.5">PostGIS nearest safe harbour (!NO_GO) + OSRM</text>
+
+  <rect x="726" y="466" width="283" height="44" rx="6" fill="#0f172a" stroke="#10b981" stroke-width="1"/>
+  <text x="738" y="484" fill="#6ee7b7" font-size="12" font-weight="600">trips.py — Check-In Escalation (F20)</text>
+  <text x="738" y="501" fill="#cbd5e1" font-size="10.5">Grace timer -&gt; fisher reminder -&gt; family escalation</text>
+
+  <text x="726" y="532" fill="#a7f3d0" font-size="10.5">• users/: WA identity, JWT login (F26)</text>
+  <text x="726" y="548" fill="#a7f3d0" font-size="10.5">• 2-sided phone change + cooling-off (F25)</text>
+
+  <!-- Track 4 Column -->
+  <rect x="1045" y="324" width="315" height="238" rx="10" fill="#451a03" stroke="#fbbf24" stroke-width="1.8"/>
+  <text x="1061" y="348" fill="#fef3c7" font-size="14" font-weight="700">Track 4: whatsapp/ &amp; voice_rag/</text>
+  <rect x="1245" y="332" width="102" height="20" rx="5" fill="#b45309" stroke="#fcd34d" stroke-width="0.8"/>
+  <text x="1296" y="346" fill="#fffbeb" font-size="9.5" font-weight="700" text-anchor="middle">CITATIONS ONLY</text>
+
+  <rect x="1061" y="362" width="283" height="44" rx="6" fill="#0f172a" stroke="#f59e0b" stroke-width="1"/>
+  <text x="1073" y="380" fill="#fcd34d" font-size="12" font-weight="600">state_machine.py &amp; flows_* (F22–F26)</text>
+  <text x="1073" y="397" fill="#cbd5e1" font-size="10.5">Onboarding, Q&amp;A, SOS Menu, Pin Route, 2FA Swap</text>
+
+  <rect x="1061" y="414" width="283" height="44" rx="6" fill="#0f172a" stroke="#f59e0b" stroke-width="1"/>
+  <text x="1073" y="432" fill="#fcd34d" font-size="12" font-weight="600">speech.py &amp; intent.py (F5, F23)</text>
+  <text x="1073" y="449" fill="#cbd5e1" font-size="10.5">Bhashini + AI4Bharat STT/TTS + sklearn intent router</text>
+
+  <rect x="1061" y="466" width="283" height="44" rx="6" fill="#0f172a" stroke="#f59e0b" stroke-width="1"/>
+  <text x="1073" y="484" fill="#fcd34d" font-size="12" font-weight="600">rag.py — Grounded Q&amp;A (F6)</text>
+  <text x="1073" y="501" fill="#cbd5e1" font-size="10.5">sentence-transformers + pgvector + Anthropic SDK</text>
+
+  <text x="1061" y="532" fill="#fde68a" font-size="10.5">• Sea-status queries bypass LLM -&gt; status_cache</text>
+  <text x="1061" y="548" fill="#fde68a" font-size="10.5">• Meta templates marked TODO approval</text>
+
+  <!-- TIER 4: BACKGROUND ORCHESTRATION & INGESTION (TRACK 5) -->
+  <text x="40" y="592" fill="#cbd5e1" font-size="12" font-weight="700" letter-spacing="1">TIER 4 — BACKGROUND SCHEDULER &amp; EXTERNAL DATA ADAPTERS (TRACK 5: PLATFORM, DB &amp; INGESTION)</text>
+
+  <rect x="40" y="602" width="470" height="120" rx="10" fill="#2e1065" stroke="#c084fc" stroke-width="1.5"/>
+  <text x="58" y="626" fill="#f3e8ff" font-size="14" font-weight="700">Single-Instance APScheduler (jobs/scheduler.py, Asia/Kolkata)</text>
+  <text x="58" y="647" fill="#e9d5ff" font-size="11.5">1–3. Every 3h: Forecasts -&gt; Rules/Rating -&gt; Urgent NO_GO Alerts</text>
+  <text x="58" y="665" fill="#e9d5ff" font-size="11.5">4–5. Daily IST: EO Grids -&gt; Fronts / Fish Index / Bloom Watch</text>
+  <text x="58" y="683" fill="#e9d5ff" font-size="11.5">6. Every 30m: IMD Cyclones  •  7–8. Every 1m: Daily Alerts &amp; Trips</text>
+  <text x="58" y="701" fill="#e9d5ff" font-size="11.5">9. Nightly IST: Expired codes, number-change cooling-off, audio cache</text>
+
+  <rect x="530" y="602" width="830" height="120" rx="10" fill="#2e1065" stroke="#c084fc" stroke-width="1.5"/>
+  <text x="548" y="626" fill="#f3e8ff" font-size="14" font-weight="700">Pluggable Data Source Adapters (ingestion/base.py — Tagging source + is_official)</text>
+
+  <rect x="548" y="638" width="250" height="70" rx="6" fill="#0f172a" stroke="#a855f7" stroke-width="1"/>
+  <text x="560" y="656" fill="#d8b4fe" font-size="11.5" font-weight="700">Official Feeds (is_official=True)</text>
+  <text x="560" y="673" fill="#cbd5e1" font-size="10.5">• INCOIS OSF (incois_ocean.py)</text>
+  <text x="560" y="688" fill="#cbd5e1" font-size="10.5">• IMD Cyclones (imd_cyclone.py)</text>
+  <text x="560" y="702" fill="#cbd5e1" font-size="10.5">• INCOIS PFZ &amp; ABIS Bloom</text>
+
+  <rect x="812" y="638" width="260" height="70" rx="6" fill="#0f172a" stroke="#a855f7" stroke-width="1"/>
+  <text x="824" y="656" fill="#d8b4fe" font-size="11.5" font-weight="700">Space / EO Feeds</text>
+  <text x="824" y="673" fill="#cbd5e1" font-size="10.5">• NASA GIBS WMTS (nasa_gibs.py)</text>
+  <text x="824" y="688" fill="#cbd5e1" font-size="10.5">• Copernicus Marine (NetCDF/xarray)</text>
+  <text x="824" y="702" fill="#cbd5e1" font-size="10.5">• ISRO MOSDAC (Oceansat/INSAT)</text>
+
+  <rect x="1086" y="638" width="256" height="70" rx="6" fill="#0f172a" stroke="#a855f7" stroke-width="1"/>
+  <text x="1098" y="656" fill="#d8b4fe" font-size="11.5" font-weight="700">Fallback &amp; Geospatial</text>
+  <text x="1098" y="673" fill="#cbd5e1" font-size="10.5">• Fallback Marine (is_official=False)</text>
+  <text x="1098" y="688" fill="#cbd5e1" font-size="10.5">• OSM Overpass (harbours/shelters)</text>
+  <text x="1098" y="702" fill="#cbd5e1" font-size="10.5">• Access endpoints: TODO confirm</text>
+
+  <!-- Arrows Tier 3 <-> Tier 4 <-> Tier 5 -->
+  <line x1="275" y1="602" x2="275" y2="564" stroke="#c084fc" stroke-width="2" marker-end="url(#arrowPurple)"/>
+  <line x1="600" y1="602" x2="600" y2="564" stroke="#c084fc" stroke-width="2" marker-end="url(#arrowPurple)"/>
+  <line x1="867" y1="562" x2="867" y2="600" stroke="#34d399" stroke-width="1.8" stroke-dasharray="4,3"/>
+
+  <!-- TIER 5: PERSISTENCE & CACHE -->
+  <text x="40" y="752" fill="#cbd5e1" font-size="12" font-weight="700" letter-spacing="1">TIER 5 — PERSISTENCE, SPATIAL INDEXING &amp; LOCAL CACHE (DOCKER VOLUMES)</text>
+
+  <rect x="40" y="762" width="445" height="106" rx="10" fill="#0f172a" stroke="#64748b" stroke-width="1.5"/>
+  <text x="58" y="786" fill="#f8fafc" font-size="14" font-weight="700">PostgreSQL 16 + PostGIS (SRID 4326, GIST)</text>
+  <text x="58" y="807" fill="#cbd5e1" font-size="11.5">• Track 1: landing_sites, forecasts, status_cache, site_ratings, alerts</text>
+  <text x="58" y="825" fill="#cbd5e1" font-size="11.5">• Track 2: satellite_provenance, ocean_*, fish_*, pfz, bloom, cyclones</text>
+  <text x="58" y="843" fill="#cbd5e1" font-size="11.5">• Track 3/4: users, emergency_contacts, trips, sos_events, whatsapp_*</text>
+
+  <rect x="505" y="762" width="430" height="106" rx="10" fill="#0f172a" stroke="#64748b" stroke-width="1.5"/>
+  <text x="523" y="786" fill="#f8fafc" font-size="14" font-weight="700">pgvector Extension (HNSW / IVFFlat Cosine)</text>
+  <text x="523" y="807" fill="#cbd5e1" font-size="11.5">• rag_documents: Official INCOIS, CRZ, Ban &amp; Scheme PDFs/docs</text>
+  <text x="523" y="825" fill="#cbd5e1" font-size="11.5">• rag_chunks: Multilingual VECTOR(EMBEDDING_DIM) embeddings</text>
+  <text x="523" y="843" fill="#cbd5e1" font-size="11.5">• chat_sessions &amp; chat_messages with source citations</text>
+
+  <rect x="955" y="762" width="405" height="106" rx="10" fill="#0f172a" stroke="#64748b" stroke-width="1.5"/>
+  <text x="973" y="786" fill="#f8fafc" font-size="14" font-weight="700">Config, Seeds &amp; Audio Cache Volume</text>
+  <text x="973" y="807" fill="#cbd5e1" font-size="11.5">• config/*.yaml: thresholds, message &amp; Meta templates, intents</text>
+  <text x="973" y="825" fill="#cbd5e1" font-size="11.5">• seeds/*.yaml: landing_sites, safe_locations, helplines</text>
+  <text x="973" y="843" fill="#cbd5e1" font-size="11.5">• audio_cache volume: cached STT/TTS clips (nightly purge)</text>
+
+  <!-- Arrows Tier 4 -> Tier 5 -->
+  <line x1="260" y1="722" x2="260" y2="760" stroke="#94a3b8" stroke-width="2" marker-end="url(#arrowLight)"/>
+  <line x1="720" y1="722" x2="720" y2="760" stroke="#94a3b8" stroke-width="2" marker-end="url(#arrowLight)"/>
+  <line x1="1150" y1="722" x2="1150" y2="760" stroke="#94a3b8" stroke-width="2" marker-end="url(#arrowLight)"/>
+
+  <!-- Footer Guardrails Bar -->
+  <rect x="40" y="880" width="1320" height="28" rx="6" fill="#1e293b" stroke="#475569" stroke-width="1"/>
+  <text x="700" y="898" fill="#e2e8f0" font-size="11.5" font-weight="600" text-anchor="middle">
+    SAFETY INVARIANTS: Fail-Safe NO_DATA on stale/missing/anomalous feeds • Asymmetric EO (never downgrades risk) • Deterministic Template Alerts • Local-First Docker Boot
+  </text>
+</svg>

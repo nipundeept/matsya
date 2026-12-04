@@ -1,0 +1,4357 @@
+openapi: 3.1.0
+info:
+  title: Matsya Coastal Safety API
+  description: 'Fisher Safety App backend: deterministic sea advisories, Earth Observation
+    layers, grounded multilingual voice/RAG assistant, safe routing, SOS, and WhatsApp
+    alerts.'
+  version: 0.1.0
+paths:
+  /health:
+    get:
+      tags:
+      - health
+      summary: Health Check
+      operationId: health_check_health_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+                title: Response Health Check Health Get
+  /api/v1/auth/whatsapp/start:
+    post:
+      tags:
+      - auth
+      summary: Start Login
+      operationId: start_login_api_v1_auth_whatsapp_start_post
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebLoginStartOut'
+  /api/v1/auth/whatsapp/status/{login_id}:
+    get:
+      tags:
+      - auth
+      summary: Login Status
+      operationId: login_status_api_v1_auth_whatsapp_status__login_id__get
+      parameters:
+      - name: login_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Login Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebLoginStatusOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/auth/whatsapp/dev-verify:
+    post:
+      tags:
+      - auth
+      summary: Dev Verify Login
+      description: Local dev helper when Meta Cloud API (WHATSAPP_TOKEN) is not configured.
+      operationId: dev_verify_login_api_v1_auth_whatsapp_dev_verify_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DevWhatsappVerifyIn'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: boolean
+                type: object
+                title: Response Dev Verify Login Api V1 Auth Whatsapp Dev Verify Post
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/auth/refresh:
+    post:
+      tags:
+      - auth
+      summary: Refresh Tokens
+      operationId: refresh_tokens_api_v1_auth_refresh_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefreshTokenIn'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenPairOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/auth/logout:
+    post:
+      tags:
+      - auth
+      summary: Logout
+      description: Sign out on ALL devices by rejecting every token issued so far.
+      operationId: logout_api_v1_auth_logout_post
+      responses:
+        '204':
+          description: Successful Response
+      security:
+      - HTTPBearer: []
+  /api/v1/users/me:
+    get:
+      tags:
+      - users
+      summary: Get Profile
+      operationId: get_profile_api_v1_users_me_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserProfileOut'
+      security:
+      - HTTPBearer: []
+    patch:
+      tags:
+      - users
+      summary: Update Profile
+      operationId: update_profile_api_v1_users_me_patch
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserProfileUpdateIn'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserProfileOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      security:
+      - HTTPBearer: []
+  /api/v1/users/me/contacts:
+    get:
+      tags:
+      - contacts
+      summary: List Contacts
+      operationId: list_contacts_api_v1_users_me_contacts_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/EmergencyContactOut'
+                type: array
+                title: Response List Contacts Api V1 Users Me Contacts Get
+      security:
+      - HTTPBearer: []
+    post:
+      tags:
+      - contacts
+      summary: Add Contact
+      operationId: add_contact_api_v1_users_me_contacts_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EmergencyContactCreateIn'
+        required: true
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EmergencyContactOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      security:
+      - HTTPBearer: []
+  /api/v1/users/me/contacts/{contact_id}:
+    delete:
+      tags:
+      - contacts
+      summary: Delete Contact
+      operationId: delete_contact_api_v1_users_me_contacts__contact_id__delete
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: contact_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Contact Id
+      responses:
+        '204':
+          description: Successful Response
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/sites:
+    get:
+      tags:
+      - advisory
+      summary: List Sites
+      description: List active coastal landing sites, optionally filtered by district
+        or ordered by distance.
+      operationId: list_sites_api_v1_sites_get
+      parameters:
+      - name: district
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: District
+      - name: lat
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: number
+            maximum: 90.0
+            minimum: -90.0
+          - type: 'null'
+          title: Lat
+      - name: lon
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: number
+            maximum: 180.0
+            minimum: -180.0
+          - type: 'null'
+          title: Lon
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/LandingSiteOut'
+                title: Response List Sites Api V1 Sites Get
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/sites/{site_id}:
+    get:
+      tags:
+      - advisory
+      summary: Get Site
+      description: Return metadata and coordinates for a single landing site.
+      operationId: get_site_api_v1_sites__site_id__get
+      parameters:
+      - name: site_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Site Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LandingSiteOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/sites/{site_id}/status:
+    get:
+      tags:
+      - advisory
+      summary: Get Site Status
+      description: Return current and 3-day deterministic 3-hourly safety status for
+        a site.
+      operationId: get_site_status_api_v1_sites__site_id__status_get
+      parameters:
+      - name: site_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Site Id
+      - name: lang
+        in: query
+        required: false
+        schema:
+          enum:
+          - kn
+          - en
+          - hi
+          type: string
+          default: kn
+          title: Lang
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SiteStatusResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/sites/{site_id}/summary:
+    get:
+      tags:
+      - advisory
+      summary: Get Site Summary
+      description: Return compact low-bandwidth summary with ETag / 304 Not Modified
+        support.
+      operationId: get_site_summary_api_v1_sites__site_id__summary_get
+      parameters:
+      - name: site_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Site Id
+      - name: lang
+        in: query
+        required: false
+        schema:
+          enum:
+          - kn
+          - en
+          - hi
+          type: string
+          default: kn
+          title: Lang
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CompactSiteSummaryOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/sites/{site_id}/forecasts:
+    get:
+      tags:
+      - advisory
+      summary: Get Site Forecasts
+      description: Return normalized marine forecast slots for a landing site.
+      operationId: get_site_forecasts_api_v1_sites__site_id__forecasts_get
+      parameters:
+      - name: site_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Site Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ForecastSlotOut'
+                title: Response Get Site Forecasts Api V1 Sites  Site Id  Forecasts
+                  Get
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/sites/{site_id}/rating:
+    get:
+      tags:
+      - advisory
+      summary: Get Site Rating
+      description: Return deterministic sea-condition rating (Calm/Moderate/Rough)
+        for a site.
+      operationId: get_site_rating_api_v1_sites__site_id__rating_get
+      parameters:
+      - name: site_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Site Id
+      - name: lang
+        in: query
+        required: false
+        schema:
+          enum:
+          - kn
+          - en
+          - hi
+          type: string
+          default: kn
+          title: Lang
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SiteRatingOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/health/sources:
+    get:
+      tags:
+      - advisory
+      summary: Get Data Source Health
+      description: Return recent freshness and anomaly status entries for external
+        forecast sources.
+      operationId: get_data_source_health_api_v1_health_sources_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/DataSourceHealthOut'
+                type: array
+                title: Response Get Data Source Health Api V1 Health Sources Get
+  /api/v1/subscriptions:
+    get:
+      tags:
+      - alerts
+      summary: List Subscriptions
+      description: List active alert subscriptions for the authenticated user.
+      operationId: list_subscriptions_api_v1_subscriptions_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/SubscriptionOut'
+                type: array
+                title: Response List Subscriptions Api V1 Subscriptions Get
+      security:
+      - HTTPBearer: []
+    post:
+      tags:
+      - alerts
+      summary: Upsert Subscription
+      description: Create or update an active alert subscription for (user, site,
+        channel).
+      operationId: upsert_subscription_api_v1_subscriptions_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SubscriptionCreate'
+        required: true
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SubscriptionOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      security:
+      - HTTPBearer: []
+  /api/v1/subscriptions/{subscription_id}:
+    patch:
+      tags:
+      - alerts
+      summary: Update Subscription
+      description: Update an owned subscription's send time, site, or active status.
+      operationId: update_subscription_api_v1_subscriptions__subscription_id__patch
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: subscription_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Subscription Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SubscriptionUpdate'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SubscriptionOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    delete:
+      tags:
+      - alerts
+      summary: Delete Subscription
+      description: Soft-deactivate an owned subscription.
+      operationId: delete_subscription_api_v1_subscriptions__subscription_id__delete
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: subscription_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Subscription Id
+      responses:
+        '204':
+          description: Successful Response
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/alerts/history:
+    get:
+      tags:
+      - alerts
+      summary: Get Alert History
+      description: Return recent alert delivery logs for the authenticated user.
+      operationId: get_alert_history_api_v1_alerts_history_get
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          default: 50
+          title: Limit
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AlertLogOut'
+                title: Response Get Alert History Api V1 Alerts History Get
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/alerts/events:
+    post:
+      tags:
+      - alerts
+      summary: Create Alert Event
+      description: Create a new alert lifecycle event.
+      operationId: create_alert_event_api_v1_alerts_events_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AlertEventCreateIn'
+        required: true
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AlertEventOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      security:
+      - HTTPBearer: []
+  /api/v1/alerts/events/{event_id}:
+    patch:
+      tags:
+      - alerts
+      summary: Update Alert Event Status
+      description: Transition an owned alert event through its lifecycle status.
+      operationId: update_alert_event_status_api_v1_alerts_events__event_id__patch
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: event_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Event Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AlertEventStatusUpdateIn'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AlertEventOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/satellite/layers:
+    get:
+      tags:
+      - satellite
+      summary: List Layers
+      description: List available Earth Observation layer metadata and provenance.
+      operationId: list_layers_api_v1_satellite_layers_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/LayerMetadataOut'
+                type: array
+                title: Response List Layers Api V1 Satellite Layers Get
+  /api/v1/satellite/layers/{parameter}/geojson:
+    get:
+      tags:
+      - satellite
+      summary: Get Layer Geojson
+      description: Return GeoJSON FeatureCollection for an EO parameter filtered by
+        bbox or radius.
+      operationId: get_layer_geojson_api_v1_satellite_layers__parameter__geojson_get
+      parameters:
+      - name: parameter
+        in: path
+        required: true
+        schema:
+          enum:
+          - sst
+          - chlorophyll
+          - cloud
+          type: string
+          title: Parameter
+      - name: bbox
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: min_lon,min_lat,max_lon,max_lat
+          title: Bbox
+        description: min_lon,min_lat,max_lon,max_lat
+      - name: lat
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: number
+            maximum: 90.0
+            minimum: -90.0
+          - type: 'null'
+          title: Lat
+      - name: lon
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: number
+            maximum: 180.0
+            minimum: -180.0
+          - type: 'null'
+          title: Lon
+      - name: radius_km
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: number
+            maximum: 1000.0
+            exclusiveMinimum: 0.0
+          - type: 'null'
+          title: Radius Km
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GeoJsonFeatureCollectionOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/satellite/indicators/{site_id}:
+    get:
+      tags:
+      - satellite
+      summary: Get Ocean Indicator
+      description: Return latest SST and Chlorophyll-a indicators for a landing site.
+      operationId: get_ocean_indicator_api_v1_satellite_indicators__site_id__get
+      parameters:
+      - name: site_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Site Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OceanIndicatorOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/satellite/fronts:
+    get:
+      tags:
+      - satellite
+      summary: Get Fronts
+      description: Return detected thermal/chlorophyll ocean fronts as GeoJSON.
+      operationId: get_fronts_api_v1_satellite_fronts_get
+      parameters:
+      - name: bbox
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: min_lon,min_lat,max_lon,max_lat
+          title: Bbox
+        description: min_lon,min_lat,max_lon,max_lat
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GeoJsonFeatureCollectionOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/satellite/fish-zones/{site_id}:
+    get:
+      tags:
+      - satellite
+      summary: Get Fish Zones
+      description: Return non-official satellite heuristic fish aggregation zone hints
+        near a site.
+      operationId: get_fish_zones_api_v1_satellite_fish_zones__site_id__get
+      parameters:
+      - name: site_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Site Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/FishAggregationZoneOut'
+                title: Response Get Fish Zones Api V1 Satellite Fish Zones  Site Id  Get
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/satellite/pfz:
+    get:
+      tags:
+      - satellite
+      summary: Get Pfz
+      description: Return official PFZ advisories filtered spatially or by site.
+      operationId: get_pfz_api_v1_satellite_pfz_get
+      parameters:
+      - name: site_id
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Site Id
+      - name: bbox
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: min_lon,min_lat,max_lon,max_lat
+          title: Bbox
+        description: min_lon,min_lat,max_lon,max_lat
+      - name: lat
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: number
+            maximum: 90.0
+            minimum: -90.0
+          - type: 'null'
+          title: Lat
+      - name: lon
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: number
+            maximum: 180.0
+            minimum: -180.0
+          - type: 'null'
+          title: Lon
+      - name: radius_km
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: number
+            maximum: 1000.0
+            exclusiveMinimum: 0.0
+          - type: 'null'
+          title: Radius Km
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PfzResponseOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/satellite/blooms:
+    get:
+      tags:
+      - satellite
+      summary: Get Blooms
+      description: Return informational algal bloom watch notices (never alters safety
+        status).
+      operationId: get_blooms_api_v1_satellite_blooms_get
+      parameters:
+      - name: site_id
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Site Id
+      - name: bbox
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: min_lon,min_lat,max_lon,max_lat
+          title: Bbox
+        description: min_lon,min_lat,max_lon,max_lat
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/BloomAlertOut'
+                title: Response Get Blooms Api V1 Satellite Blooms Get
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/satellite/cyclones:
+    get:
+      tags:
+      - satellite
+      summary: Get Cyclones
+      description: Return active and recent IMD cyclone track advisories.
+      operationId: get_cyclones_api_v1_satellite_cyclones_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/CycloneOut'
+                type: array
+                title: Response Get Cyclones Api V1 Satellite Cyclones Get
+  /api/v1/satellite/hazards:
+    get:
+      tags:
+      - satellite
+      summary: Get Hazards
+      description: Return EO oil-spill and vessel anomaly hazard detections.
+      operationId: get_hazards_api_v1_satellite_hazards_get
+      parameters:
+      - name: bbox
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          description: min_lon,min_lat,max_lon,max_lat
+          title: Bbox
+        description: min_lon,min_lat,max_lon,max_lat
+      - name: lat
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: number
+            maximum: 90.0
+            minimum: -90.0
+          - type: 'null'
+          title: Lat
+      - name: lon
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: number
+            maximum: 180.0
+            minimum: -180.0
+          - type: 'null'
+          title: Lon
+      - name: radius_km
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: number
+            maximum: 1000.0
+            exclusiveMinimum: 0.0
+          - type: 'null'
+          title: Radius Km
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/HazardDetectionOut'
+                title: Response Get Hazards Api V1 Satellite Hazards Get
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/satellite/provenance/today:
+    get:
+      tags:
+      - satellite
+      summary: Get Provenance Today
+      description: Return satellite sensor and pass provenance records.
+      operationId: get_provenance_today_api_v1_satellite_provenance_today_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/SatelliteProvenanceOut'
+                type: array
+                title: Response Get Provenance Today Api V1 Satellite Provenance Today
+                  Get
+  /api/v1/safety/sos:
+    post:
+      tags:
+      - safety
+      summary: Trigger Sos
+      description: Trigger one-tap SOS broadcast to ACTIVE opted-in emergency contacts.
+      operationId: trigger_sos_api_v1_safety_sos_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SosTriggerIn'
+        required: true
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SosEventOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      security:
+      - HTTPBearer: []
+  /api/v1/safety/sos/{sos_id}/cancel:
+    post:
+      tags:
+      - safety
+      summary: Cancel Sos
+      description: Cancel an active SOS and notify ACTIVE opted-in emergency contacts.
+      operationId: cancel_sos_api_v1_safety_sos__sos_id__cancel_post
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: sos_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Sos Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SosEventOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/safety/route:
+    post:
+      tags:
+      - safety
+      summary: Compute Safe Route
+      description: Compute distance, bearing, and route guidance to the nearest safe
+        harbour/shelter.
+      operationId: compute_safe_route_api_v1_safety_route_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SafeRouteIn'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SafeRouteOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      security:
+      - HTTPBearer: []
+  /api/v1/safety/safe-locations:
+    get:
+      tags:
+      - safety
+      summary: List Safe Locations
+      description: List active sheltered harbours, landing sites, and relief shelters.
+      operationId: list_safe_locations_api_v1_safety_safe_locations_get
+      parameters:
+      - name: lang
+        in: query
+        required: false
+        schema:
+          enum:
+          - kn
+          - en
+          - hi
+          type: string
+          default: en
+          title: Lang
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SafeLocationOut'
+                title: Response List Safe Locations Api V1 Safety Safe Locations Get
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/safety/trips:
+    post:
+      tags:
+      - safety
+      summary: Start Trip
+      description: Start a sea trip / float-plan check-in timer.
+      operationId: start_trip_api_v1_safety_trips_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TripStartIn'
+        required: true
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TripOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      security:
+      - HTTPBearer: []
+  /api/v1/safety/trips/active:
+    get:
+      tags:
+      - safety
+      summary: Get Active Trip
+      description: Return the authenticated user's active trip, if any.
+      operationId: get_active_trip_api_v1_safety_trips_active_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                anyOf:
+                - $ref: '#/components/schemas/TripOut'
+                - type: 'null'
+                title: Response Get Active Trip Api V1 Safety Trips Active Get
+      security:
+      - HTTPBearer: []
+  /api/v1/safety/trips/{trip_id}/pings:
+    post:
+      tags:
+      - safety
+      summary: Record Trip Ping
+      description: Record a GPS telemetry breadcrumb ping for an active trip.
+      operationId: record_trip_ping_api_v1_safety_trips__trip_id__pings_post
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: trip_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Trip Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TripLocationPingIn'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TripLocationPingOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/safety/trips/{trip_id}/extend:
+    post:
+      tags:
+      - safety
+      summary: Extend Trip
+      description: Extend a trip's expected return time.
+      operationId: extend_trip_api_v1_safety_trips__trip_id__extend_post
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: trip_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Trip Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TripExtendIn'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TripOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/safety/trips/{trip_id}/checkin:
+    post:
+      tags:
+      - safety
+      summary: Checkin Trip
+      description: Mark a trip as safely returned.
+      operationId: checkin_trip_api_v1_safety_trips__trip_id__checkin_post
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: trip_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Trip Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TripOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/safety/trips/check-overdue:
+    post:
+      tags:
+      - safety
+      summary: Check Overdue Trips
+      description: Evaluate overdue trips and run reminder/escalation state transitions.
+      operationId: check_overdue_trips_api_v1_safety_trips_check_overdue_post
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OverdueCheckOut'
+      security:
+      - HTTPBearer: []
+  /api/v1/safety/geofence/check:
+    get:
+      tags:
+      - safety
+      summary: Check Geofence
+      description: Check whether coordinates fall inside an active restricted marine
+        zone.
+      operationId: check_geofence_api_v1_safety_geofence_check_get
+      parameters:
+      - name: lat
+        in: query
+        required: true
+        schema:
+          type: number
+          maximum: 90.0
+          minimum: -90.0
+          title: Lat
+      - name: lon
+        in: query
+        required: true
+        schema:
+          type: number
+          maximum: 180.0
+          minimum: -180.0
+          title: Lon
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GeofenceCheckOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/safety/helplines:
+    get:
+      tags:
+      - safety
+      summary: List Helplines
+      description: List verified official emergency helpline numbers.
+      operationId: list_helplines_api_v1_safety_helplines_get
+      parameters:
+      - name: lang
+        in: query
+        required: false
+        schema:
+          enum:
+          - kn
+          - en
+          - hi
+          type: string
+          default: en
+          title: Lang
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/HelplineOut'
+                title: Response List Helplines Api V1 Safety Helplines Get
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/assistant/voice:
+    post:
+      tags:
+      - assistant
+      summary: Voice Query
+      description: Transcribe uploaded audio and return a grounded assistant response.
+      operationId: voice_query_api_v1_assistant_voice_post
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Body_voice_query_api_v1_assistant_voice_post'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChatAnswerOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      security:
+      - HTTPBearer: []
+  /api/v1/assistant/stt:
+    post:
+      tags:
+      - assistant
+      summary: Speech To Text
+      description: Transcribe an uploaded audio clip.
+      operationId: speech_to_text_api_v1_assistant_stt_post
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Body_speech_to_text_api_v1_assistant_stt_post'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SttResponseOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/assistant/tts:
+    post:
+      tags:
+      - assistant
+      summary: Text To Speech
+      description: Synthesize speech audio and return a cache URL.
+      operationId: text_to_speech_api_v1_assistant_tts_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TtsRequestIn'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TtsResponseOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/assistant/audio/{audio_id}:
+    get:
+      tags:
+      - assistant
+      summary: Get Audio
+      description: Serve cached synthesized audio safely by validated hex identifier.
+      operationId: get_audio_api_v1_assistant_audio__audio_id__get
+      parameters:
+      - name: audio_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Audio Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema: {}
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/assistant/chat:
+    post:
+      tags:
+      - assistant
+      summary: Chat Query
+      description: Answer a text query via deterministic safety services or grounded
+        RAG.
+      operationId: chat_query_api_v1_assistant_chat_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChatQueryIn'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChatAnswerOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      security:
+      - HTTPBearer: []
+  /api/v1/assistant/documents:
+    post:
+      tags:
+      - assistant
+      summary: Ingest Rag Document
+      description: Chunk, embed, and store an official RAG document.
+      operationId: ingest_rag_document_api_v1_assistant_documents_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RagDocumentCreateIn'
+        required: true
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RagDocumentOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/assistant/search:
+    post:
+      tags:
+      - assistant
+      summary: Search Rag
+      description: Run pgvector cosine similarity search across indexed RAG chunks.
+      operationId: search_rag_api_v1_assistant_search_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RagSearchQueryIn'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/RagSearchResultOut'
+                type: array
+                title: Response Search Rag Api V1 Assistant Search Post
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/admin/seed:
+    post:
+      tags:
+      - admin
+      summary: Trigger Seed
+      description: Idempotently seed landing sites, safe locations, helplines, and
+        restricted zones.
+      operationId: trigger_seed_api_v1_admin_seed_post
+      security:
+      - APIKeyHeader: []
+      parameters:
+      - name: include_samples
+        in: query
+        required: false
+        schema:
+          type: boolean
+          default: false
+          title: Include Samples
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+                title: Response Trigger Seed Api V1 Admin Seed Post
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/admin/ingestion/run:
+    post:
+      tags:
+      - admin
+      summary: Trigger Ingestion
+      description: Trigger manual forecast, cyclone, or satellite EO ingestion cycles.
+      operationId: trigger_ingestion_api_v1_admin_ingestion_run_post
+      security:
+      - APIKeyHeader: []
+      parameters:
+      - name: target
+        in: query
+        required: false
+        schema:
+          enum:
+          - all
+          - forecasts
+          - satellite
+          - cyclones
+          type: string
+          default: all
+          title: Target
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+                title: Response Trigger Ingestion Api V1 Admin Ingestion Run Post
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/admin/ingest/forecasts:
+    post:
+      tags:
+      - admin
+      summary: Ingest Forecasts
+      description: Run the forecast ingestion and advisory recomputation pipeline.
+      operationId: ingest_forecasts_api_v1_admin_ingest_forecasts_post
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+                title: Response Ingest Forecasts Api V1 Admin Ingest Forecasts Post
+      security:
+      - APIKeyHeader: []
+  /api/v1/admin/ingest/satellite:
+    post:
+      tags:
+      - admin
+      summary: Ingest Satellite
+      description: Run the daily satellite EO ingestion pipeline.
+      operationId: ingest_satellite_api_v1_admin_ingest_satellite_post
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+                title: Response Ingest Satellite Api V1 Admin Ingest Satellite Post
+      security:
+      - APIKeyHeader: []
+  /api/v1/admin/ingest/cyclones:
+    post:
+      tags:
+      - admin
+      summary: Ingest Cyclones
+      description: Run the IMD cyclone ingestion job.
+      operationId: ingest_cyclones_api_v1_admin_ingest_cyclones_post
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+                title: Response Ingest Cyclones Api V1 Admin Ingest Cyclones Post
+      security:
+      - APIKeyHeader: []
+  /api/v1/admin/jobs/overdue-trips:
+    post:
+      tags:
+      - admin
+      summary: Trigger Overdue Trips
+      description: Run the overdue trip check-in scanner manually.
+      operationId: trigger_overdue_trips_api_v1_admin_jobs_overdue_trips_post
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+                title: Response Trigger Overdue Trips Api V1 Admin Jobs Overdue Trips
+                  Post
+      security:
+      - APIKeyHeader: []
+  /api/v1/admin/alerts/daily/run:
+    post:
+      tags:
+      - admin
+      summary: Trigger Daily Alerts
+      description: Trigger daily personalized alert dispatch for the current IST minute.
+      operationId: trigger_daily_alerts_api_v1_admin_alerts_daily_run_post
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+                title: Response Trigger Daily Alerts Api V1 Admin Alerts Daily Run
+                  Post
+      security:
+      - APIKeyHeader: []
+  /api/v1/admin/rag/index:
+    post:
+      tags:
+      - admin
+      summary: Index Rag Document
+      description: Chunk, embed, and store an official RAG document.
+      operationId: index_rag_document_api_v1_admin_rag_index_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RagDocumentCreateIn'
+        required: true
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RagDocumentOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      security:
+      - APIKeyHeader: []
+  /api/v1/admin/rag/documents:
+    post:
+      tags:
+      - admin
+      summary: Index Rag Document
+      description: Chunk, embed, and store an official RAG document.
+      operationId: index_rag_document_api_v1_admin_rag_documents_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RagDocumentCreateIn'
+        required: true
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RagDocumentOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+      security:
+      - APIKeyHeader: []
+  /api/v1/admin/health:
+    get:
+      tags:
+      - admin
+      summary: Admin System Health
+      description: Return database, scheduler, and latest data-source health status.
+      operationId: admin_system_health_api_v1_admin_health_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+                title: Response Admin System Health Api V1 Admin Health Get
+      security:
+      - APIKeyHeader: []
+  /api/v1/admin/sources:
+    get:
+      tags:
+      - admin
+      summary: Get Sources Health
+      description: Return recent data-source health telemetry entries.
+      operationId: get_sources_health_api_v1_admin_sources_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/DataSourceHealthOut'
+                type: array
+                title: Response Get Sources Health Api V1 Admin Sources Get
+      security:
+      - APIKeyHeader: []
+  /api/v1/admin/health/sources:
+    get:
+      tags:
+      - admin
+      summary: Get Sources Health
+      description: Return recent data-source health telemetry entries.
+      operationId: get_sources_health_api_v1_admin_health_sources_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/DataSourceHealthOut'
+                type: array
+                title: Response Get Sources Health Api V1 Admin Health Sources Get
+      security:
+      - APIKeyHeader: []
+  /api/v1/admin/helplines:
+    get:
+      tags:
+      - admin
+      summary: List Admin Helplines
+      description: List active official emergency helplines.
+      operationId: list_admin_helplines_api_v1_admin_helplines_get
+      security:
+      - APIKeyHeader: []
+      parameters:
+      - name: lang
+        in: query
+        required: false
+        schema:
+          enum:
+          - kn
+          - en
+          - hi
+          type: string
+          default: en
+          title: Lang
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/HelplineOut'
+                title: Response List Admin Helplines Api V1 Admin Helplines Get
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    post:
+      tags:
+      - admin
+      summary: Create Helpline
+      description: Create a new verified helpline record.
+      operationId: create_helpline_api_v1_admin_helplines_post
+      security:
+      - APIKeyHeader: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HelplineAdminIn'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HelplineOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/admin/helplines/{helpline_id}:
+    put:
+      tags:
+      - admin
+      summary: Update Helpline
+      description: Update an existing helpline record.
+      operationId: update_helpline_api_v1_admin_helplines__helpline_id__put
+      security:
+      - APIKeyHeader: []
+      parameters:
+      - name: helpline_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Helpline Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HelplineAdminIn'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HelplineOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    delete:
+      tags:
+      - admin
+      summary: Delete Helpline
+      description: Soft-deactivate a helpline record.
+      operationId: delete_helpline_api_v1_admin_helplines__helpline_id__delete
+      security:
+      - APIKeyHeader: []
+      parameters:
+      - name: helpline_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Helpline Id
+      responses:
+        '204':
+          description: Successful Response
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /webhooks/whatsapp:
+    get:
+      tags:
+      - whatsapp
+      summary: Verify Webhook
+      description: 'Meta''s one-time subscription handshake: echo the challenge integer
+        if the token matches.'
+      operationId: verify_webhook_webhooks_whatsapp_get
+      parameters:
+      - name: hub.mode
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Hub.Mode
+      - name: hub.verify_token
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Hub.Verify Token
+      - name: hub.challenge
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Hub.Challenge
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            text/plain:
+              schema:
+                type: string
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    post:
+      tags:
+      - whatsapp
+      summary: Receive Webhook
+      description: 'Signed inbound events: verify, parse, deduplicate, hand off, and
+        answer 200 immediately.'
+      operationId: receive_webhook_webhooks_whatsapp_post
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties:
+                  type: string
+                title: Response Receive Webhook Webhooks Whatsapp Post
+components:
+  schemas:
+    AlertEventCreateIn:
+      properties:
+        trip_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Trip Id
+        site_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Site Id
+        alert_type:
+          type: string
+          enum:
+          - SOS
+          - TRIP_OVERDUE
+          - SEVERE_WEATHER
+          - DAILY
+          - URGENT
+          title: Alert Type
+        severity:
+          type: string
+          enum:
+          - INFO
+          - CAUTION
+          - HIGH
+          - CRITICAL
+          title: Severity
+          default: HIGH
+        lat:
+          anyOf:
+          - type: number
+            maximum: 90.0
+            minimum: -90.0
+          - type: 'null'
+          title: Lat
+        lon:
+          anyOf:
+          - type: number
+            maximum: 180.0
+            minimum: -180.0
+          - type: 'null'
+          title: Lon
+        details_jsonb:
+          additionalProperties: true
+          type: object
+          title: Details Jsonb
+      additionalProperties: false
+      type: object
+      required:
+      - alert_type
+      title: AlertEventCreateIn
+    AlertEventOut:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        user_id:
+          type: string
+          format: uuid
+          title: User Id
+        trip_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Trip Id
+        site_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Site Id
+        alert_type:
+          type: string
+          enum:
+          - SOS
+          - TRIP_OVERDUE
+          - SEVERE_WEATHER
+          - DAILY
+          - URGENT
+          title: Alert Type
+        severity:
+          type: string
+          enum:
+          - INFO
+          - CAUTION
+          - HIGH
+          - CRITICAL
+          title: Severity
+        status:
+          type: string
+          enum:
+          - TRIGGERED
+          - ACKNOWLEDGED
+          - ESCALATED
+          - RESOLVED
+          title: Status
+        lat:
+          anyOf:
+          - type: number
+            maximum: 90.0
+            minimum: -90.0
+          - type: 'null'
+          title: Lat
+        lon:
+          anyOf:
+          - type: number
+            maximum: 180.0
+            minimum: -180.0
+          - type: 'null'
+          title: Lon
+        details_jsonb:
+          additionalProperties: true
+          type: object
+          title: Details Jsonb
+        triggered_at:
+          type: string
+          format: date-time
+          title: Triggered At
+        acknowledged_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Acknowledged At
+        escalated_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Escalated At
+        resolved_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Resolved At
+      type: object
+      required:
+      - id
+      - user_id
+      - alert_type
+      - severity
+      - status
+      - triggered_at
+      title: AlertEventOut
+    AlertEventStatusUpdateIn:
+      properties:
+        status:
+          type: string
+          enum:
+          - TRIGGERED
+          - ACKNOWLEDGED
+          - ESCALATED
+          - RESOLVED
+          title: Status
+      additionalProperties: false
+      type: object
+      required:
+      - status
+      title: AlertEventStatusUpdateIn
+    AlertLogOut:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        site_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Site Id
+        alert_event_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Alert Event Id
+        emergency_contact_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Emergency Contact Id
+        alert_type:
+          type: string
+          enum:
+          - DAILY
+          - URGENT
+          - SOS
+          - TRIP_OVERDUE
+          title: Alert Type
+        channel:
+          type: string
+          title: Channel
+        template_name:
+          type: string
+          title: Template Name
+        status:
+          type: string
+          enum:
+          - SENT
+          - FAILED
+          - FALLBACK_SMS
+          title: Status
+        sent_at:
+          type: string
+          format: date-time
+          title: Sent At
+      type: object
+      required:
+      - id
+      - alert_type
+      - channel
+      - template_name
+      - status
+      - sent_at
+      title: AlertLogOut
+    BloomAlertOut:
+      properties:
+        severity:
+          type: string
+          title: Severity
+        cloud_obscured:
+          type: boolean
+          title: Cloud Obscured
+        copy_label:
+          type: string
+          enum:
+          - possible bloom detected by satellite
+          - no clear pass
+          title: Copy Label
+        source:
+          type: string
+          title: Source
+        pass_timestamp:
+          type: string
+          format: date-time
+          title: Pass Timestamp
+        cloud_cover_caveat:
+          type: string
+          title: Cloud Cover Caveat
+        never_alters_risk_status:
+          type: boolean
+          const: true
+          title: Never Alters Risk Status
+          default: true
+      type: object
+      required:
+      - severity
+      - cloud_obscured
+      - copy_label
+      - source
+      - pass_timestamp
+      - cloud_cover_caveat
+      title: BloomAlertOut
+    Body_speech_to_text_api_v1_assistant_stt_post:
+      properties:
+        file:
+          type: string
+          contentMediaType: application/octet-stream
+          title: File
+        lang_hint:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Lang Hint
+      type: object
+      required:
+      - file
+      title: Body_speech_to_text_api_v1_assistant_stt_post
+    Body_voice_query_api_v1_assistant_voice_post:
+      properties:
+        file:
+          type: string
+          contentMediaType: application/octet-stream
+          title: File
+        lang_hint:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Lang Hint
+        site_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Site Id
+        session_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Session Id
+        want_tts_reply:
+          type: boolean
+          title: Want Tts Reply
+          default: true
+      type: object
+      required:
+      - file
+      title: Body_voice_query_api_v1_assistant_voice_post
+    ChatAnswerOut:
+      properties:
+        session_id:
+          type: string
+          format: uuid
+          title: Session Id
+        answer:
+          type: string
+          title: Answer
+        intent:
+          type: string
+          title: Intent
+        citations:
+          items:
+            $ref: '#/components/schemas/CitationOut'
+          type: array
+          title: Citations
+        is_deterministic_status:
+          type: boolean
+          title: Is Deterministic Status
+        audio_url:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Audio Url
+        disclaimer:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Disclaimer
+      type: object
+      required:
+      - session_id
+      - answer
+      - intent
+      - is_deterministic_status
+      title: ChatAnswerOut
+    ChatQueryIn:
+      properties:
+        query:
+          type: string
+          maxLength: 2000
+          minLength: 1
+          title: Query
+        language:
+          anyOf:
+          - type: string
+            enum:
+            - kn
+            - ml
+            - ta
+            - te
+            - hi
+            - en
+          - type: 'null'
+          title: Language
+        site_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Site Id
+        session_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Session Id
+      additionalProperties: false
+      type: object
+      required:
+      - query
+      title: ChatQueryIn
+    CitationOut:
+      properties:
+        document_id:
+          type: string
+          format: uuid
+          title: Document Id
+        title:
+          type: string
+          title: Title
+        source_org:
+          type: string
+          title: Source Org
+        source_url:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Source Url
+        excerpt:
+          type: string
+          title: Excerpt
+      type: object
+      required:
+      - document_id
+      - title
+      - source_org
+      - excerpt
+      title: CitationOut
+    CompactSiteSummaryOut:
+      properties:
+        site_code:
+          type: string
+          title: Site Code
+        site_name:
+          type: string
+          title: Site Name
+        risk_level:
+          type: string
+          enum:
+          - GO
+          - CAUTION
+          - NO_GO
+          - NO_DATA
+          title: Risk Level
+        short_reason:
+          type: string
+          title: Short Reason
+        rating:
+          anyOf:
+          - type: string
+            enum:
+            - Calm
+            - Moderate
+            - Rough
+          - type: 'null'
+          title: Rating
+        source:
+          type: string
+          title: Source
+        is_official:
+          type: boolean
+          title: Is Official
+        last_updated:
+          type: string
+          format: date-time
+          title: Last Updated
+        disclaimer:
+          type: string
+          title: Disclaimer
+          default: Advisory summary only; always follow official INCOIS and IMD warnings.
+      type: object
+      required:
+      - site_code
+      - site_name
+      - risk_level
+      - short_reason
+      - source
+      - is_official
+      - last_updated
+      title: CompactSiteSummaryOut
+      description: Minimal low-bandwidth payload for 2G/edge coastal connectivity.
+    CycloneOut:
+      properties:
+        imd_id:
+          type: string
+          title: Imd Id
+        name:
+          type: string
+          title: Name
+        category:
+          type: string
+          title: Category
+        status:
+          type: string
+          title: Status
+        advisory_text:
+          type: string
+          title: Advisory Text
+        is_official:
+          type: boolean
+          title: Is Official
+        track_geojson:
+          $ref: '#/components/schemas/GeoJsonFeatureCollectionOut'
+        cloud_overlay_url:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Cloud Overlay Url
+        issued_at:
+          type: string
+          format: date-time
+          title: Issued At
+      type: object
+      required:
+      - imd_id
+      - name
+      - category
+      - status
+      - advisory_text
+      - is_official
+      - track_geojson
+      - issued_at
+      title: CycloneOut
+    DataSourceHealthOut:
+      properties:
+        source_name:
+          type: string
+          title: Source Name
+        status:
+          type: string
+          enum:
+          - HEALTHY
+          - STALE
+          - ANOMALOUS
+          - ERROR
+          title: Status
+        freshness_age_s:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Freshness Age S
+        anomaly_flag:
+          type: boolean
+          title: Anomaly Flag
+        checked_at:
+          type: string
+          format: date-time
+          title: Checked At
+        details_jsonb:
+          additionalProperties: true
+          type: object
+          title: Details Jsonb
+      type: object
+      required:
+      - source_name
+      - status
+      - anomaly_flag
+      - checked_at
+      title: DataSourceHealthOut
+    DevWhatsappVerifyIn:
+      properties:
+        code:
+          type: string
+          maxLength: 32
+          minLength: 4
+          title: Code
+        phone_number:
+          type: string
+          title: Phone Number
+          default: '+919800000001'
+      additionalProperties: false
+      type: object
+      required:
+      - code
+      title: DevWhatsappVerifyIn
+    EmergencyContactCreateIn:
+      properties:
+        name:
+          type: string
+          maxLength: 100
+          minLength: 1
+          title: Name
+        phone_number:
+          type: string
+          title: Phone Number
+      additionalProperties: false
+      type: object
+      required:
+      - name
+      - phone_number
+      title: EmergencyContactCreateIn
+    EmergencyContactOut:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        name:
+          type: string
+          title: Name
+        phone_number:
+          type: string
+          title: Phone Number
+        opt_in_status:
+          type: string
+          enum:
+          - PENDING
+          - ACTIVE
+          - DECLINED
+          - REVOKED
+          title: Opt In Status
+        opt_in_requested_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Opt In Requested At
+        opted_in_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Opted In At
+      type: object
+      required:
+      - id
+      - name
+      - phone_number
+      - opt_in_status
+      title: EmergencyContactOut
+    FishAggregationZoneOut:
+      properties:
+        centroid_lat:
+          type: number
+          maximum: 90.0
+          minimum: -90.0
+          title: Centroid Lat
+        centroid_lon:
+          type: number
+          maximum: 180.0
+          minimum: -180.0
+          title: Centroid Lon
+        distance_km:
+          type: number
+          title: Distance Km
+        bearing_deg:
+          type: number
+          title: Bearing Deg
+        confidence:
+          type: string
+          enum:
+          - LOW
+          - MEDIUM
+          - HIGH
+          title: Confidence
+        index_score:
+          type: number
+          title: Index Score
+        is_official:
+          type: boolean
+          const: false
+          title: Is Official
+          default: false
+        disclaimer:
+          type: string
+          title: Disclaimer
+          default: Satellite-derived heuristic hint only, not an official PFZ or catch
+            guarantee.
+      type: object
+      required:
+      - centroid_lat
+      - centroid_lon
+      - distance_km
+      - bearing_deg
+      - confidence
+      - index_score
+      title: FishAggregationZoneOut
+    ForecastSlotOut:
+      properties:
+        slot_start:
+          type: string
+          format: date-time
+          title: Slot Start
+        slot_end:
+          type: string
+          format: date-time
+          title: Slot End
+        wave_height_m:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Wave Height M
+        wave_period_s:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Wave Period S
+        swell_height_m:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Swell Height M
+        wind_speed_ms:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Wind Speed Ms
+        wind_direction_deg:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Wind Direction Deg
+        current_speed_ms:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Current Speed Ms
+        tide_height_m:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Tide Height M
+        cyclone_warning_flag:
+          type: boolean
+          title: Cyclone Warning Flag
+          default: false
+        incois_warning_flag:
+          type: boolean
+          title: Incois Warning Flag
+          default: false
+        source:
+          type: string
+          title: Source
+        is_official:
+          type: boolean
+          title: Is Official
+        fetched_at:
+          type: string
+          format: date-time
+          title: Fetched At
+      type: object
+      required:
+      - slot_start
+      - slot_end
+      - source
+      - is_official
+      - fetched_at
+      title: ForecastSlotOut
+    GeoJsonFeatureCollectionOut:
+      properties:
+        type:
+          type: string
+          const: FeatureCollection
+          title: Type
+          default: FeatureCollection
+        features:
+          items:
+            $ref: '#/components/schemas/GeoJsonFeatureOut'
+          type: array
+          title: Features
+        properties:
+          additionalProperties: true
+          type: object
+          title: Properties
+      type: object
+      title: GeoJsonFeatureCollectionOut
+    GeoJsonFeatureOut:
+      properties:
+        type:
+          type: string
+          const: Feature
+          title: Type
+          default: Feature
+        geometry:
+          additionalProperties: true
+          type: object
+          title: Geometry
+        properties:
+          additionalProperties: true
+          type: object
+          title: Properties
+      type: object
+      required:
+      - geometry
+      title: GeoJsonFeatureOut
+    GeofenceCheckOut:
+      properties:
+        in_restricted_zone:
+          type: boolean
+          title: In Restricted Zone
+        zones:
+          items:
+            additionalProperties: true
+            type: object
+          type: array
+          title: Zones
+        dataset_populated:
+          type: boolean
+          title: Dataset Populated
+      type: object
+      required:
+      - in_restricted_zone
+      - dataset_populated
+      title: GeofenceCheckOut
+    HTTPValidationError:
+      properties:
+        detail:
+          items:
+            $ref: '#/components/schemas/ValidationError'
+          type: array
+          title: Detail
+      type: object
+      title: HTTPValidationError
+    HazardDetectionOut:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        hazard_type:
+          type: string
+          enum:
+          - OIL_SPILL
+          - VESSEL_ANOMALY
+          - DEBRIS
+          - OTHER
+          title: Hazard Type
+        confidence_score:
+          type: number
+          maximum: 1.0
+          minimum: 0.0
+          title: Confidence Score
+        sensor_source:
+          type: string
+          title: Sensor Source
+        geojson:
+          additionalProperties: true
+          type: object
+          title: Geojson
+        observed_at:
+          type: string
+          format: date-time
+          title: Observed At
+        metadata_jsonb:
+          additionalProperties: true
+          type: object
+          title: Metadata Jsonb
+      type: object
+      required:
+      - id
+      - hazard_type
+      - confidence_score
+      - sensor_source
+      - geojson
+      - observed_at
+      title: HazardDetectionOut
+    HelplineAdminIn:
+      properties:
+        name_en:
+          type: string
+          maxLength: 150
+          minLength: 1
+          title: Name En
+        name_kn:
+          anyOf:
+          - type: string
+            maxLength: 150
+          - type: 'null'
+          title: Name Kn
+        name_hi:
+          anyOf:
+          - type: string
+            maxLength: 150
+          - type: 'null'
+          title: Name Hi
+        category:
+          type: string
+          enum:
+          - COAST_GUARD
+          - COASTAL_POLICE
+          - DISASTER_CONTROL
+          - FISHERIES_DEPT
+          - AMBULANCE
+          title: Category
+        phone_number:
+          type: string
+          maxLength: 32
+          minLength: 3
+          title: Phone Number
+        whatsapp_number:
+          anyOf:
+          - type: string
+            maxLength: 32
+          - type: 'null'
+          title: Whatsapp Number
+        display_order:
+          type: integer
+          title: Display Order
+          default: 0
+        is_official:
+          type: boolean
+          title: Is Official
+          default: true
+        is_active:
+          type: boolean
+          title: Is Active
+          default: true
+      additionalProperties: false
+      type: object
+      required:
+      - name_en
+      - category
+      - phone_number
+      title: HelplineAdminIn
+    HelplineOut:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        name:
+          type: string
+          title: Name
+        category:
+          type: string
+          enum:
+          - COAST_GUARD
+          - COASTAL_POLICE
+          - DISASTER_CONTROL
+          - FISHERIES_DEPT
+          - AMBULANCE
+          title: Category
+        phone_number:
+          type: string
+          title: Phone Number
+        whatsapp_number:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Whatsapp Number
+        is_official:
+          type: boolean
+          title: Is Official
+          default: true
+      type: object
+      required:
+      - id
+      - name
+      - category
+      - phone_number
+      title: HelplineOut
+    LandingSiteOut:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        code:
+          type: string
+          title: Code
+        name:
+          type: string
+          title: Name
+        name_en:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Name En
+        name_kn:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Name Kn
+        name_hi:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Name Hi
+        district:
+          type: string
+          title: District
+        state:
+          type: string
+          title: State
+          default: Karnataka
+        harbor_type:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Harbor Type
+        lat:
+          type: number
+          maximum: 90.0
+          minimum: -90.0
+          title: Lat
+        lon:
+          type: number
+          maximum: 180.0
+          minimum: -180.0
+          title: Lon
+        exposure_factor:
+          type: number
+          title: Exposure Factor
+        hazard_radius_m:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Hazard Radius M
+        is_active:
+          type: boolean
+          title: Is Active
+          default: true
+      type: object
+      required:
+      - id
+      - code
+      - name
+      - district
+      - lat
+      - lon
+      - exposure_factor
+      title: LandingSiteOut
+    LayerMetadataOut:
+      properties:
+        parameter:
+          type: string
+          enum:
+          - sst
+          - chlorophyll
+          - cloud
+          title: Parameter
+        tile_url_template:
+          type: string
+          title: Tile Url Template
+        geojson_available:
+          type: boolean
+          title: Geojson Available
+        provenance:
+          $ref: '#/components/schemas/SatelliteProvenanceOut'
+      type: object
+      required:
+      - parameter
+      - tile_url_template
+      - geojson_available
+      - provenance
+      title: LayerMetadataOut
+    OceanIndicatorOut:
+      properties:
+        site_id:
+          type: string
+          format: uuid
+          title: Site Id
+        sst_c:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Sst C
+        sst_anomaly_c:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Sst Anomaly C
+        chl_a_mg_m3:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Chl A Mg M3
+        chl_anomaly:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Chl Anomaly
+        cloud_obscured:
+          type: boolean
+          title: Cloud Obscured
+        observed_at:
+          type: string
+          format: date-time
+          title: Observed At
+        provenance:
+          $ref: '#/components/schemas/SatelliteProvenanceOut'
+      type: object
+      required:
+      - site_id
+      - cloud_obscured
+      - observed_at
+      - provenance
+      title: OceanIndicatorOut
+    OverdueCheckOut:
+      properties:
+        checked_at:
+          type: string
+          format: date-time
+          title: Checked At
+        reminded_trip_ids:
+          items:
+            type: string
+            format: uuid
+          type: array
+          title: Reminded Trip Ids
+        escalated_trip_ids:
+          items:
+            type: string
+            format: uuid
+          type: array
+          title: Escalated Trip Ids
+      type: object
+      required:
+      - checked_at
+      title: OverdueCheckOut
+    PfzAdvisoryItemOut:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        site_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Site Id
+        source:
+          type: string
+          title: Source
+        is_official:
+          type: boolean
+          title: Is Official
+        bulletin_date:
+          type: string
+          format: date
+          title: Bulletin Date
+        advisory_text:
+          type: string
+          title: Advisory Text
+        geojson:
+          anyOf:
+          - additionalProperties: true
+            type: object
+          - type: 'null'
+          title: Geojson
+        portal_url:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Portal Url
+      type: object
+      required:
+      - id
+      - source
+      - is_official
+      - bulletin_date
+      - advisory_text
+      title: PfzAdvisoryItemOut
+    PfzResponseOut:
+      properties:
+        available:
+          type: boolean
+          title: Available
+        advisories:
+          items:
+            $ref: '#/components/schemas/PfzAdvisoryItemOut'
+          type: array
+          title: Advisories
+        official_portal_note:
+          type: string
+          title: Official Portal Note
+        source:
+          type: string
+          title: Source
+      type: object
+      required:
+      - available
+      - official_portal_note
+      - source
+      title: PfzResponseOut
+    RagDocumentCreateIn:
+      properties:
+        title:
+          type: string
+          maxLength: 255
+          minLength: 1
+          title: Title
+        source_org:
+          type: string
+          maxLength: 100
+          minLength: 1
+          title: Source Org
+        doc_type:
+          type: string
+          maxLength: 64
+          minLength: 1
+          title: Doc Type
+        language:
+          type: string
+          enum:
+          - kn
+          - ml
+          - ta
+          - te
+          - hi
+          - en
+          title: Language
+        content:
+          type: string
+          minLength: 1
+          title: Content
+        source_url:
+          anyOf:
+          - type: string
+            maxLength: 512
+          - type: 'null'
+          title: Source Url
+        published_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Published At
+        metadata_jsonb:
+          additionalProperties: true
+          type: object
+          title: Metadata Jsonb
+      additionalProperties: false
+      type: object
+      required:
+      - title
+      - source_org
+      - doc_type
+      - language
+      - content
+      title: RagDocumentCreateIn
+      description: Payload to ingest and chunk an official document into the RAG corpus.
+    RagDocumentOut:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        title:
+          type: string
+          title: Title
+        source_org:
+          type: string
+          title: Source Org
+        doc_type:
+          type: string
+          title: Doc Type
+        language:
+          type: string
+          enum:
+          - kn
+          - ml
+          - ta
+          - te
+          - hi
+          - en
+          title: Language
+        source_url:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Source Url
+        published_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Published At
+        indexed_at:
+          type: string
+          format: date-time
+          title: Indexed At
+        content_hash:
+          type: string
+          title: Content Hash
+        metadata_jsonb:
+          additionalProperties: true
+          type: object
+          title: Metadata Jsonb
+      type: object
+      required:
+      - id
+      - title
+      - source_org
+      - doc_type
+      - language
+      - indexed_at
+      - content_hash
+      title: RagDocumentOut
+    RagSearchQueryIn:
+      properties:
+        query:
+          type: string
+          maxLength: 1000
+          minLength: 1
+          title: Query
+        language:
+          anyOf:
+          - type: string
+            enum:
+            - kn
+            - ml
+            - ta
+            - te
+            - hi
+            - en
+          - type: 'null'
+          title: Language
+        top_k:
+          type: integer
+          maximum: 20.0
+          minimum: 1.0
+          title: Top K
+          default: 5
+      additionalProperties: false
+      type: object
+      required:
+      - query
+      title: RagSearchQueryIn
+    RagSearchResultOut:
+      properties:
+        chunk_id:
+          type: string
+          format: uuid
+          title: Chunk Id
+        document_id:
+          type: string
+          format: uuid
+          title: Document Id
+        title:
+          type: string
+          title: Title
+        source_org:
+          type: string
+          title: Source Org
+        source_url:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Source Url
+        content:
+          type: string
+          title: Content
+        similarity:
+          type: number
+          title: Similarity
+        metadata_jsonb:
+          additionalProperties: true
+          type: object
+          title: Metadata Jsonb
+      type: object
+      required:
+      - chunk_id
+      - document_id
+      - title
+      - source_org
+      - content
+      - similarity
+      title: RagSearchResultOut
+    RefreshTokenIn:
+      properties:
+        refresh_token:
+          type: string
+          minLength: 1
+          title: Refresh Token
+      additionalProperties: false
+      type: object
+      required:
+      - refresh_token
+      title: RefreshTokenIn
+    SafeLocationOut:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        name:
+          type: string
+          title: Name
+        location_type:
+          type: string
+          enum:
+          - HARBOUR
+          - LANDING_SITE
+          - RELIEF_SHELTER
+          title: Location Type
+        lat:
+          type: number
+          maximum: 90.0
+          minimum: -90.0
+          title: Lat
+        lon:
+          type: number
+          maximum: 180.0
+          minimum: -180.0
+          title: Lon
+        shelter_capacity:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Shelter Capacity
+        contact_phone:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Contact Phone
+        facilities:
+          additionalProperties: true
+          type: object
+          title: Facilities
+      type: object
+      required:
+      - id
+      - name
+      - location_type
+      - lat
+      - lon
+      title: SafeLocationOut
+    SafeRouteIn:
+      properties:
+        lat:
+          type: number
+          maximum: 90.0
+          minimum: -90.0
+          title: Lat
+        lon:
+          type: number
+          maximum: 180.0
+          minimum: -180.0
+          title: Lon
+        prefer_type:
+          anyOf:
+          - type: string
+            enum:
+            - HARBOUR
+            - LANDING_SITE
+            - RELIEF_SHELTER
+          - type: 'null'
+          title: Prefer Type
+      additionalProperties: false
+      type: object
+      required:
+      - lat
+      - lon
+      title: SafeRouteIn
+    SafeRouteOut:
+      properties:
+        hazard_exposure:
+          items:
+            type: string
+          type: array
+          title: Hazard Exposure
+        nearest_safe_location:
+          $ref: '#/components/schemas/SafeLocationOut'
+        distance_km:
+          type: number
+          title: Distance Km
+        bearing_deg:
+          type: number
+          title: Bearing Deg
+        route_geojson:
+          anyOf:
+          - additionalProperties: true
+            type: object
+          - type: 'null'
+          title: Route Geojson
+        map_link:
+          type: string
+          title: Map Link
+        helplines:
+          items:
+            $ref: '#/components/schemas/HelplineOut'
+          type: array
+          title: Helplines
+        disclaimer:
+          type: string
+          title: Disclaimer
+          default: Distance and bearing guidance only, not marine navigation. Follow
+            official warnings.
+      type: object
+      required:
+      - nearest_safe_location
+      - distance_km
+      - bearing_deg
+      - map_link
+      title: SafeRouteOut
+    SatelliteProvenanceOut:
+      properties:
+        satellite_name:
+          type: string
+          title: Satellite Name
+        sensor_name:
+          type: string
+          title: Sensor Name
+        product_id:
+          type: string
+          title: Product Id
+        parameter:
+          type: string
+          title: Parameter
+        pass_timestamp:
+          type: string
+          format: date-time
+          title: Pass Timestamp
+        spatial_resolution_m:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Spatial Resolution M
+        processing_timestamp:
+          type: string
+          format: date-time
+          title: Processing Timestamp
+        cloud_cover_pct:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Cloud Cover Pct
+        source_url:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Source Url
+      type: object
+      required:
+      - satellite_name
+      - sensor_name
+      - product_id
+      - parameter
+      - pass_timestamp
+      - processing_timestamp
+      title: SatelliteProvenanceOut
+    SiteRatingOut:
+      properties:
+        site_id:
+          type: string
+          format: uuid
+          title: Site Id
+        slot_start:
+          type: string
+          format: date-time
+          title: Slot Start
+        rating:
+          type: string
+          enum:
+          - Calm
+          - Moderate
+          - Rough
+          title: Rating
+        score:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Score
+        disclaimer:
+          type: string
+          title: Disclaimer
+          default: Sea conditions today, not a safety guarantee. Always follow official
+            warnings.
+        computed_at:
+          type: string
+          format: date-time
+          title: Computed At
+      type: object
+      required:
+      - site_id
+      - slot_start
+      - rating
+      - computed_at
+      title: SiteRatingOut
+    SiteStatusResponse:
+      properties:
+        site:
+          $ref: '#/components/schemas/LandingSiteOut'
+        current_status:
+          $ref: '#/components/schemas/StatusSlotOut'
+        slots_3day:
+          items:
+            $ref: '#/components/schemas/StatusSlotOut'
+          type: array
+          title: Slots 3Day
+        last_updated:
+          type: string
+          format: date-time
+          title: Last Updated
+        disclaimer:
+          type: string
+          title: Disclaimer
+          default: Advisory summary only; always follow official INCOIS and IMD warnings.
+      type: object
+      required:
+      - site
+      - current_status
+      - last_updated
+      title: SiteStatusResponse
+    SosEventOut:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        status:
+          type: string
+          enum:
+          - ACTIVE
+          - CANCELLED
+          - RESOLVED
+          title: Status
+        lat:
+          type: number
+          maximum: 90.0
+          minimum: -90.0
+          title: Lat
+        lon:
+          type: number
+          maximum: 180.0
+          minimum: -180.0
+          title: Lon
+        notified_contacts_count:
+          type: integer
+          title: Notified Contacts Count
+        triggered_at:
+          type: string
+          format: date-time
+          title: Triggered At
+        cancelled_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Cancelled At
+        cellular_warning:
+          type: string
+          title: Cellular Warning
+          default: Requires cellular or internet connectivity at sea.
+        disclaimer:
+          type: string
+          title: Disclaimer
+          default: Cellular/WhatsApp SOS is an emergency aid only, not an EPIRB or
+            marine VHF substitute.
+      type: object
+      required:
+      - id
+      - status
+      - lat
+      - lon
+      - notified_contacts_count
+      - triggered_at
+      title: SosEventOut
+    SosTriggerIn:
+      properties:
+        lat:
+          type: number
+          maximum: 90.0
+          minimum: -90.0
+          title: Lat
+        lon:
+          type: number
+          maximum: 180.0
+          minimum: -180.0
+          title: Lon
+        trip_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Trip Id
+        note:
+          anyOf:
+          - type: string
+            maxLength: 1000
+          - type: 'null'
+          title: Note
+      additionalProperties: false
+      type: object
+      required:
+      - lat
+      - lon
+      title: SosTriggerIn
+    StatusSlotOut:
+      properties:
+        slot_start:
+          type: string
+          format: date-time
+          title: Slot Start
+        slot_end:
+          type: string
+          format: date-time
+          title: Slot End
+        risk_level:
+          type: string
+          enum:
+          - GO
+          - CAUTION
+          - NO_GO
+          - NO_DATA
+          title: Risk Level
+        reasons_localized:
+          items:
+            type: string
+          type: array
+          title: Reasons Localized
+        reason_codes:
+          items:
+            type: string
+          type: array
+          title: Reason Codes
+        source:
+          type: string
+          title: Source
+        is_official:
+          type: boolean
+          title: Is Official
+        last_updated:
+          type: string
+          format: date-time
+          title: Last Updated
+        disclaimer:
+          type: string
+          title: Disclaimer
+          default: Advisory summary only; always follow official INCOIS and IMD warnings.
+      type: object
+      required:
+      - slot_start
+      - slot_end
+      - risk_level
+      - source
+      - is_official
+      - last_updated
+      title: StatusSlotOut
+    SttResponseOut:
+      properties:
+        transcript:
+          type: string
+          title: Transcript
+        detected_language:
+          type: string
+          title: Detected Language
+        provider:
+          type: string
+          title: Provider
+      type: object
+      required:
+      - transcript
+      - detected_language
+      - provider
+      title: SttResponseOut
+    SubscriptionCreate:
+      properties:
+        site_id:
+          type: string
+          format: uuid
+          title: Site Id
+        channel:
+          type: string
+          enum:
+          - WHATSAPP
+          - SMS
+          - PUSH
+          title: Channel
+        preferred_send_time_ist:
+          type: string
+          format: time
+          title: Preferred Send Time Ist
+      additionalProperties: false
+      type: object
+      required:
+      - site_id
+      - channel
+      - preferred_send_time_ist
+      title: SubscriptionCreate
+    SubscriptionOut:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        site_id:
+          type: string
+          format: uuid
+          title: Site Id
+        channel:
+          type: string
+          enum:
+          - WHATSAPP
+          - SMS
+          - PUSH
+          title: Channel
+        preferred_send_time_ist:
+          type: string
+          format: time
+          title: Preferred Send Time Ist
+        is_active:
+          type: boolean
+          title: Is Active
+        updated_at:
+          type: string
+          format: date-time
+          title: Updated At
+      type: object
+      required:
+      - id
+      - site_id
+      - channel
+      - preferred_send_time_ist
+      - is_active
+      - updated_at
+      title: SubscriptionOut
+    SubscriptionUpdate:
+      properties:
+        site_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Site Id
+        preferred_send_time_ist:
+          anyOf:
+          - type: string
+            format: time
+          - type: 'null'
+          title: Preferred Send Time Ist
+        is_active:
+          anyOf:
+          - type: boolean
+          - type: 'null'
+          title: Is Active
+      additionalProperties: false
+      type: object
+      title: SubscriptionUpdate
+    TokenPairOut:
+      properties:
+        access_token:
+          type: string
+          minLength: 1
+          title: Access Token
+        refresh_token:
+          type: string
+          minLength: 1
+          title: Refresh Token
+        token_type:
+          type: string
+          title: Token Type
+          default: bearer
+      type: object
+      required:
+      - access_token
+      - refresh_token
+      title: TokenPairOut
+    TripExtendIn:
+      properties:
+        new_expected_return_at:
+          type: string
+          format: date-time
+          title: New Expected Return At
+      additionalProperties: false
+      type: object
+      required:
+      - new_expected_return_at
+      title: TripExtendIn
+    TripLocationPingIn:
+      properties:
+        lat:
+          type: number
+          maximum: 90.0
+          minimum: -90.0
+          title: Lat
+        lon:
+          type: number
+          maximum: 180.0
+          minimum: -180.0
+          title: Lon
+        speed_knots:
+          anyOf:
+          - type: number
+            maximum: 100.0
+            minimum: 0.0
+          - type: 'null'
+          title: Speed Knots
+        heading_deg:
+          anyOf:
+          - type: number
+            maximum: 360.0
+            minimum: 0.0
+          - type: 'null'
+          title: Heading Deg
+        metadata_jsonb:
+          additionalProperties: true
+          type: object
+          title: Metadata Jsonb
+        recorded_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Recorded At
+      additionalProperties: false
+      type: object
+      required:
+      - lat
+      - lon
+      title: TripLocationPingIn
+    TripLocationPingOut:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        trip_id:
+          type: string
+          format: uuid
+          title: Trip Id
+        lat:
+          type: number
+          maximum: 90.0
+          minimum: -90.0
+          title: Lat
+        lon:
+          type: number
+          maximum: 180.0
+          minimum: -180.0
+          title: Lon
+        speed_knots:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Speed Knots
+        heading_deg:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Heading Deg
+        metadata_jsonb:
+          additionalProperties: true
+          type: object
+          title: Metadata Jsonb
+        recorded_at:
+          type: string
+          format: date-time
+          title: Recorded At
+      type: object
+      required:
+      - id
+      - trip_id
+      - lat
+      - lon
+      - recorded_at
+      title: TripLocationPingOut
+    TripOut:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        user_id:
+          type: string
+          format: uuid
+          title: User Id
+        site_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Site Id
+        expected_return_site_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Expected Return Site Id
+        crew_count:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Crew Count
+        vessel_info:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Vessel Info
+        status:
+          type: string
+          enum:
+          - ACTIVE
+          - EXTENDED
+          - SAFE
+          - COMPLETED
+          - OVERDUE
+          - OVERDUE_REMINDED
+          - ESCALATED
+          - SOS
+          title: Status
+        started_at:
+          type: string
+          format: date-time
+          title: Started At
+        expected_return_at:
+          type: string
+          format: date-time
+          title: Expected Return At
+        extended_until:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Extended Until
+        checked_in_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Checked In At
+      type: object
+      required:
+      - id
+      - user_id
+      - status
+      - started_at
+      - expected_return_at
+      title: TripOut
+    TripStartIn:
+      properties:
+        site_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Site Id
+        expected_return_site_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Expected Return Site Id
+        expected_return_at:
+          type: string
+          format: date-time
+          title: Expected Return At
+        crew_count:
+          anyOf:
+          - type: integer
+            maximum: 200.0
+            minimum: 1.0
+          - type: 'null'
+          title: Crew Count
+        vessel_info:
+          anyOf:
+          - type: string
+            maxLength: 150
+          - type: 'null'
+          title: Vessel Info
+      additionalProperties: false
+      type: object
+      required:
+      - expected_return_at
+      title: TripStartIn
+    TtsRequestIn:
+      properties:
+        text:
+          type: string
+          maxLength: 4000
+          minLength: 1
+          title: Text
+        language:
+          type: string
+          enum:
+          - kn
+          - en
+          - hi
+          title: Language
+      additionalProperties: false
+      type: object
+      required:
+      - text
+      - language
+      title: TtsRequestIn
+    TtsResponseOut:
+      properties:
+        audio_id:
+          type: string
+          title: Audio Id
+        audio_url:
+          type: string
+          title: Audio Url
+        mime_type:
+          type: string
+          title: Mime Type
+        provider:
+          type: string
+          title: Provider
+      type: object
+      required:
+      - audio_id
+      - audio_url
+      - mime_type
+      - provider
+      title: TtsResponseOut
+    UserProfileOut:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        phone_number:
+          type: string
+          title: Phone Number
+        display_name:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Display Name
+        fisher_id_code:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Fisher Id Code
+        language:
+          type: string
+          title: Language
+        home_site_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Home Site Id
+        consent_phone_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Consent Phone At
+        consent_location_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Consent Location At
+      type: object
+      required:
+      - id
+      - phone_number
+      - language
+      title: UserProfileOut
+    UserProfileUpdateIn:
+      properties:
+        display_name:
+          anyOf:
+          - type: string
+            maxLength: 100
+            minLength: 1
+          - type: 'null'
+          title: Display Name
+        fisher_id_code:
+          anyOf:
+          - type: string
+            maxLength: 50
+            minLength: 1
+          - type: 'null'
+          title: Fisher Id Code
+        language:
+          anyOf:
+          - type: string
+            enum:
+            - kn
+            - en
+            - hi
+          - type: 'null'
+          title: Language
+        home_site_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Home Site Id
+      additionalProperties: false
+      type: object
+      title: UserProfileUpdateIn
+      description: 'Partial update. Apply with `model_dump(exclude_unset=True)`.
+
+
+        An omitted field is left unchanged. An explicit null clears the field,
+
+        except for `language`, which cannot be cleared.'
+    ValidationError:
+      properties:
+        loc:
+          items:
+            anyOf:
+            - type: string
+            - type: integer
+          type: array
+          title: Location
+        msg:
+          type: string
+          title: Message
+        type:
+          type: string
+          title: Error Type
+        input:
+          title: Input
+        ctx:
+          type: object
+          title: Context
+      type: object
+      required:
+      - loc
+      - msg
+      - type
+      title: ValidationError
+    WebLoginStartOut:
+      properties:
+        login_id:
+          type: string
+          format: uuid
+          title: Login Id
+        code:
+          type: string
+          title: Code
+        whatsapp_deep_link:
+          type: string
+          title: Whatsapp Deep Link
+        expires_at:
+          type: string
+          format: date-time
+          title: Expires At
+      type: object
+      required:
+      - login_id
+      - code
+      - whatsapp_deep_link
+      - expires_at
+      title: WebLoginStartOut
+    WebLoginStatusOut:
+      properties:
+        status:
+          type: string
+          enum:
+          - PENDING
+          - VERIFIED
+          - EXPIRED
+          title: Status
+        access_token:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Access Token
+        refresh_token:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Refresh Token
+        token_type:
+          type: string
+          title: Token Type
+          default: bearer
+      type: object
+      required:
+      - status
+      title: WebLoginStatusOut
+      description: 'Polling result for a WhatsApp web login.
+
+
+        The service must atomically mark the login code CONSUMED when it issues
+
+        tokens. This schema cannot prevent replay by itself.'
+  securitySchemes:
+    HTTPBearer:
+      type: http
+      description: JWT access token
+      scheme: bearer
+    APIKeyHeader:
+      type: apiKey
+      in: header
+      name: X-Admin-API-Key

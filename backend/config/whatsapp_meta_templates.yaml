@@ -1,0 +1,237 @@
+# FILE:                  backend/config/whatsapp_meta_templates.yaml
+# PURPOSE:               Catalog of business-initiated Meta WhatsApp Cloud API message templates required outside the 24-hour customer service window.
+# FEATURES:              Daily messages (F3), Urgent alerts (F4), SOS (F16), Contact opt-in (F18), Number change (F25), Web login (F26)
+# TECH:                  YAML catalog mapped to Meta WhatsApp Business Management template schemas.
+# CONTENTS TO IMPLEMENT:
+#   - For each template (`daily_status_advisory`, `urgent_marine_warning`, `sos_emergency_alert`,
+#     `emergency_contact_opt_in`, `phone_number_change_confirm`, `web_login_confirmation`):
+#     * `meta_template_name`: snake_case identifier
+#     * `category`: `UTILITY` or `AUTHENTICATION` (verify with Meta policy; `TODO: confirm`)
+#     * `approval_status`: `TODO: Meta approval required`
+#     * `languages`: `kn`, `en`, `hi` blocks each containing `body_text` with `{{1}}`, `{{2}}` positional placeholders and optional `buttons`
+# INPUTS:                Loaded by `whatsapp/templates.py` when dispatching outbound template messages.
+# OUTPUTS:               Validated Meta API `template` payload objects.
+# CONNECTS TO:           backend/app/whatsapp/templates.py, backend/app/whatsapp/client.py, docs/WHATSAPP_FLOWS.md.
+# DATA NOTES:            Every template is marked `TODO: Meta approval required` until Meta Business Verification and template review complete.
+# GOTCHAS:               Business-initiated messages outside the 24-hour window fail if the template is unapproved or if the language code (`kn`/`en`/`hi`) is missing in Meta Manager.
+# TODO:                  1) Finalize exact positional variables `{{1}}..{{n}}` per template 2) Submit templates in Meta Business Manager
+#                        3) Update `approval_status` only after verified Meta approval.
+#
+# ---- EXTRA NOTES (added during implementation) ----
+# SCHEMA (validated by app/whatsapp/templates.py at load time)
+#   templates:
+#     <catalog_key>:                 # key used by code, e.g. send_template(to, "urgent_marine_warning", ...)
+#       meta_template_name: str      # snake_case name registered in Meta Business Manager (sent to Meta)
+#       category: UTILITY | AUTHENTICATION
+#       approval_status: str         # "TODO: Meta approval required" until verified; then exactly "APPROVED"
+#       critical: bool               # true -> CompositeMessagingProvider may fall back to Twilio SMS
+#       variables: [names]           # ordered; len() is the required positional parameter count
+#       languages: kn | en | hi -> {body_text, buttons: [{text, payload}]}
+# RULES
+#   * Placeholder numbers run 1..n with no gaps and match `variables` in EVERY language.
+#   * A body may not start or end with a variable (Meta rule). Quick-reply button text max 25 chars, max 3 buttons.
+#   * Button payloads are identical across languages; they come back in the webhook as `interactive_id`.
+#     Payload ids the flows must recognise: MENU, SOS, CONTACT_OPTIN_YES, CONTACT_OPTIN_NO,
+#     NUMBER_CHANGE_CONFIRM, NUMBER_CHANGE_CANCEL, WEB_LOGIN_REVOKE.
+#   * No helpline numbers, coordinates or thresholds live here; they arrive as variables from helplines.yaml / the advisory engine.
+# ALIGNMENT WITH users/service.py
+#   The service sends these catalog keys: emergency_contact_opt_in (2 params: contact name, fisher name),
+#   number_change_code (1), number_change_pending (1), number_changed_notice (1). They are defined below. The service
+#   passes `user.language` as the template language, so every template must exist in kn, en and hi.
+# TODO (extra): a native Kannada and Hindi speaker must review every body_text and button label before submission.
+#               `number_change_code` carries a code, which Meta may force into the AUTHENTICATION category (fixed body); confirm.
+
+templates:
+
+  # ---------------------------------------------------------------- F3: daily message
+  daily_status_advisory:
+    meta_template_name: daily_status_advisory
+    category: UTILITY            # TODO: confirm (could be reviewed as MARKETING if it reads as promotional)
+    approval_status: "TODO: Meta approval required"
+    critical: false
+    variables: [fisher_name, landing_site, risk_level, advisory_text]
+    languages:
+      kn:
+        body_text: "ಶುಭೋದಯ {{1}}. {{2}} ಪ್ರದೇಶದ ಇಂದಿನ ಸಮುದ್ರ ಸಲಹೆ: {{3}}. {{4}} ಸಹಾಯಕ್ಕಾಗಿ ‘ಮೆನು’ ಒತ್ತಿ."
+        buttons:
+          - {text: "ಮೆನು", payload: "MENU"}
+      en:
+        body_text: "Good morning {{1}}. Sea advisory for {{2}} today: {{3}}. {{4}} Tap Menu for help and options."
+        buttons:
+          - {text: "Menu", payload: "MENU"}
+      hi:
+        body_text: "सुप्रभात {{1}}। {{2}} के लिए आज की समुद्री सलाह: {{3}}। {{4}} मदद के लिए ‘मेनू’ दबाएं।"
+        buttons:
+          - {text: "मेनू", payload: "MENU"}
+
+  # ---------------------------------------------------------------- F4: urgent alert
+  urgent_marine_warning:
+    meta_template_name: urgent_marine_warning
+    category: UTILITY            # TODO: confirm
+    approval_status: "TODO: Meta approval required"
+    critical: true
+    variables: [warning_type, area, details, valid_until]
+    languages:
+      kn:
+        body_text: "ತುರ್ತು ಸಮುದ್ರ ಎಚ್ಚರಿಕೆ: {{1}}. ಪ್ರದೇಶ: {{2}}. {{3}} ಮಾನ್ಯತೆ: {{4}} ವರೆಗೆ. ಅಧಿಕೃತ ಸೂಚನೆಗಳನ್ನು ಪಾಲಿಸಿ ಮತ್ತು ಸುರಕ್ಷಿತವಾಗಿರಿ."
+        buttons:
+          - {text: "SOS", payload: "SOS"}
+      en:
+        body_text: "URGENT marine warning: {{1}}. Area: {{2}}. {{3}} Valid until: {{4}}. Follow official instructions and stay safe."
+        buttons:
+          - {text: "SOS", payload: "SOS"}
+      hi:
+        body_text: "तत्काल समुद्री चेतावनी: {{1}}। क्षेत्र: {{2}}। {{3}} मान्य अवधि: {{4}} तक। आधिकारिक निर्देशों का पालन करें और सुरक्षित रहें।"
+        buttons:
+          - {text: "SOS", payload: "SOS"}
+
+  # ---------------------------------------------------------------- F16: SOS alert to emergency contacts
+  sos_emergency_alert:
+    meta_template_name: sos_emergency_alert
+    category: UTILITY            # TODO: confirm
+    approval_status: "TODO: Meta approval required"
+    critical: true
+    variables: [fisher_name, sos_time, last_known_location, helpline_info]
+    languages:
+      kn:
+        body_text: "SOS ಎಚ್ಚರಿಕೆ: {{1}} ಅವರು {{2}} ಸಮಯದಲ್ಲಿ ತುರ್ತು ಸಂದೇಶ ಕಳುಹಿಸಿದ್ದಾರೆ. ಕೊನೆಯ ಸ್ಥಳ: {{3}}. ತಕ್ಷಣ ಅವರಿಗೆ ಕರೆ ಮಾಡಿ ಮತ್ತು ಅಧಿಕಾರಿಗಳನ್ನು ಸಂಪರ್ಕಿಸಿ: {{4}} ಸಂಪರ್ಕದಲ್ಲಿರಿ."
+      en:
+        body_text: "SOS ALERT: {{1}} sent an emergency alert at {{2}}. Last known location: {{3}}. Call them now and contact the authorities: {{4}} Stay reachable."
+      hi:
+        body_text: "SOS अलर्ट: {{1}} ने {{2}} पर आपातकालीन अलर्ट भेजा है। आखिरी स्थान: {{3}}। तुरंत उन्हें कॉल करें और अधिकारियों से संपर्क करें: {{4}} संपर्क में रहें।"
+
+  # ---------------------------------------------------------------- F16: SOS false-alarm notice
+  sos_cancelled_alert:
+    meta_template_name: sos_cancelled_alert
+    category: UTILITY            # TODO: confirm
+    approval_status: "TODO: Meta approval required"
+    critical: true
+    variables: [fisher_name, helpline_info]
+    languages:
+      kn:
+        body_text: "SOS ರದ್ದು: {{1}} ಅವರು ತಮ್ಮ ತುರ್ತು ಎಚ್ಚರಿಕೆಯನ್ನು ರದ್ದುಗೊಳಿಸಿದ್ದಾರೆ. ದಯವಿಟ್ಟು ಅವರಿಗೆ ಕರೆ ಮಾಡಿ ಖಚಿತಪಡಿಸಿಕೊಳ್ಳಿ. ಸಹಾಯವಾಣಿ: {{2}} ಸಂಪರ್ಕದಲ್ಲಿರಿ."
+      en:
+        body_text: "SOS CANCELLED: {{1}} has cancelled the emergency alert. Please call them to confirm they are safe. Helplines: {{2}} Stay reachable."
+      hi:
+        body_text: "SOS रद्द: {{1}} ने आपातकालीन अलर्ट रद्द कर दिया है। कृपया उन्हें कॉल करके पुष्टि करें। हेल्पलाइन: {{2}} संपर्क में रहें।"
+
+  # ---------------------------------------------------------------- F18: emergency contact opt-in
+  # users/service.py sends [contact.name, fisher display name or phone].
+  emergency_contact_opt_in:
+    meta_template_name: emergency_contact_opt_in
+    category: UTILITY            # TODO: confirm
+    approval_status: "TODO: Meta approval required"
+    critical: false
+    variables: [contact_name, fisher_name]
+    languages:
+      kn:
+        body_text: "ನಮಸ್ಕಾರ {{1}}. {{2}} ಅವರು ನಿಮ್ಮನ್ನು ಈ ಮೀನುಗಾರರ ಸುರಕ್ಷತಾ ಸೇವೆಯಲ್ಲಿ ತುರ್ತು ಸಂಪರ್ಕವಾಗಿ ಸೇರಿಸಿದ್ದಾರೆ. ಅವರು ಅಪಾಯದಲ್ಲಿದ್ದರೆ ನಿಮಗೆ WhatsApp ನಲ್ಲಿ ಎಚ್ಚರಿಕೆ ಬರುತ್ತದೆ. ನೀವು ಒಪ್ಪುತ್ತೀರಾ? ಒಪ್ಪಲು ಹೌದು ಅಥವಾ YES, ನಿರಾಕರಿಸಲು ಇಲ್ಲ ಅಥವಾ NO ಕಳುಹಿಸಿ. ನಂತರ ಹೊರಬರಲು STOP ಕಳುಹಿಸಿ."
+        buttons:
+          - {text: "ಹೌದು", payload: "CONTACT_OPTIN_YES"}
+          - {text: "ಇಲ್ಲ", payload: "CONTACT_OPTIN_NO"}
+      en:
+        body_text: "Hello {{1}}. {{2}} has added you as an emergency contact on this fisher safety service. If they are in danger, you will get an alert on WhatsApp. Do you agree? Reply YES to accept or NO to refuse. You can send STOP later to opt out."
+        buttons:
+          - {text: "Yes", payload: "CONTACT_OPTIN_YES"}
+          - {text: "No", payload: "CONTACT_OPTIN_NO"}
+      hi:
+        body_text: "नमस्ते {{1}}। {{2}} ने आपको इस मछुआरा सुरक्षा सेवा में आपातकालीन संपर्क के रूप में जोड़ा है। वे खतरे में हों तो आपको WhatsApp पर अलर्ट मिलेगा। क्या आप सहमत हैं? स्वीकार करने के लिए हाँ या YES, मना करने के लिए नहीं या NO भेजें। बाद में हटने के लिए STOP भेजें।"
+        buttons:
+          - {text: "हाँ", payload: "CONTACT_OPTIN_YES"}
+          - {text: "नहीं", payload: "CONTACT_OPTIN_NO"}
+
+  # ---------------------------------------------------------------- F25: phone number change
+  phone_number_change_confirm:
+    meta_template_name: phone_number_change_confirm
+    category: UTILITY            # TODO: confirm
+    approval_status: "TODO: Meta approval required"
+    critical: false
+    variables: [new_phone_masked, effective_at]
+    languages:
+      kn:
+        body_text: "ಭದ್ರತಾ ಸೂಚನೆ: ನಿಮ್ಮ ನೋಂದಾಯಿತ ಸಂಖ್ಯೆಯನ್ನು {{1}} ಗೆ ಬದಲಾಯಿಸಲು ವಿನಂತಿ ಬಂದಿದೆ. ಈ ಬದಲಾವಣೆ {{2}} ನಂತರ ಜಾರಿಗೆ ಬರುತ್ತದೆ. ಇದು ನೀವಲ್ಲದಿದ್ದರೆ ‘ನಾನಲ್ಲ’ ಆಯ್ಕೆಮಾಡಿ."
+        buttons:
+          - {text: "ದೃಢೀಕರಿಸಿ", payload: "NUMBER_CHANGE_CONFIRM"}
+          - {text: "ನಾನಲ್ಲ", payload: "NUMBER_CHANGE_CANCEL"}
+      en:
+        body_text: "Security notice: a request was made to change your registered number to {{1}}. The change takes effect after {{2}}. If this was not you, choose Not me."
+        buttons:
+          - {text: "Confirm", payload: "NUMBER_CHANGE_CONFIRM"}
+          - {text: "Not me", payload: "NUMBER_CHANGE_CANCEL"}
+      hi:
+        body_text: "सुरक्षा सूचना: आपके पंजीकृत नंबर को {{1}} में बदलने का अनुरोध मिला है। यह बदलाव {{2}} के बाद लागू होगा। यदि यह आप नहीं हैं तो ‘मैं नहीं’ चुनें।"
+        buttons:
+          - {text: "पुष्टि करें", payload: "NUMBER_CHANGE_CONFIRM"}
+          - {text: "मैं नहीं", payload: "NUMBER_CHANGE_CANCEL"}
+
+  # users/service.py: code sent to BOTH the old and the new number when a change starts.
+  number_change_code:
+    meta_template_name: number_change_code
+    category: UTILITY            # TODO: confirm (a template carrying a code may be forced to AUTHENTICATION by Meta)
+    approval_status: "TODO: Meta approval required"
+    critical: false
+    variables: [code]
+    languages:
+      kn:
+        body_text: "ಫೋನ್ ಸಂಖ್ಯೆ ಬದಲಾವಣೆಯನ್ನು ದೃಢೀಕರಿಸಲು ನಿಮ್ಮ ಕೋಡ್: {{1}}. ಇದು ಶೀಘ್ರದಲ್ಲೇ ಮುಕ್ತಾಯವಾಗುತ್ತದೆ. ಯಾರೊಂದಿಗೂ ಹಂಚಿಕೊಳ್ಳಬೇಡಿ."
+      en:
+        body_text: "Your code to confirm the phone number change is {{1}}. It expires soon. Do not share it with anyone."
+      hi:
+        body_text: "फ़ोन नंबर बदलाव की पुष्टि के लिए आपका कोड: {{1}}। यह जल्द समाप्त हो जाएगा। इसे किसी से साझा न करें।"
+
+  # users/service.py: sent to the OLD number once both sides confirmed and the cooling-off period starts.
+  number_change_pending:
+    meta_template_name: number_change_pending
+    category: UTILITY            # TODO: confirm
+    approval_status: "TODO: Meta approval required"
+    critical: false
+    variables: [new_phone_masked]
+    languages:
+      kn:
+        body_text: "ಭದ್ರತಾ ಸೂಚನೆ: ಕಾಯುವ ಅವಧಿಯ ನಂತರ ನಿಮ್ಮ ನೋಂದಾಯಿತ ಸಂಖ್ಯೆ {{1}} ಗೆ ಬದಲಾಗುತ್ತದೆ. ಇದು ನೀವಲ್ಲದಿದ್ದರೆ ಈಗಲೇ ‘ನಾನಲ್ಲ’ ಒತ್ತಿ."
+        buttons:
+          - {text: "ನಾನಲ್ಲ", payload: "NUMBER_CHANGE_CANCEL"}
+      en:
+        body_text: "Security notice: your registered number will change to {{1}} after the waiting period. If this was not you, tap Not me now."
+        buttons:
+          - {text: "Not me", payload: "NUMBER_CHANGE_CANCEL"}
+      hi:
+        body_text: "सुरक्षा सूचना: प्रतीक्षा अवधि के बाद आपका पंजीकृत नंबर {{1}} में बदल जाएगा। यदि यह आप नहीं हैं तो अभी ‘मैं नहीं’ दबाएं।"
+        buttons:
+          - {text: "मैं नहीं", payload: "NUMBER_CHANGE_CANCEL"}
+
+  # users/service.py: sent to the OLD number after the swap is final.
+  number_changed_notice:
+    meta_template_name: number_changed_notice
+    category: UTILITY            # TODO: confirm
+    approval_status: "TODO: Meta approval required"
+    critical: false
+    variables: [new_phone_masked]
+    languages:
+      kn:
+        body_text: "ಭದ್ರತಾ ಸೂಚನೆ: ನಿಮ್ಮ ನೋಂದಾಯಿತ ಸಂಖ್ಯೆಯನ್ನು {{1}} ಗೆ ಬದಲಾಯಿಸಲಾಗಿದೆ. ಇದು ನೀವಲ್ಲದಿದ್ದರೆ ತಕ್ಷಣ ಬೆಂಬಲ ತಂಡವನ್ನು ಸಂಪರ್ಕಿಸಿ."
+      en:
+        body_text: "Security notice: your registered number was changed to {{1}}. If this was not you, contact the support team immediately."
+      hi:
+        body_text: "सुरक्षा सूचना: आपका पंजीकृत नंबर {{1}} में बदल दिया गया है। यदि यह आप नहीं हैं तो तुरंत सहायता टीम से संपर्क करें।"
+
+  # ---------------------------------------------------------------- F26: web login confirmation
+  web_login_confirmation:
+    meta_template_name: web_login_confirmation
+    category: UTILITY            # TODO: confirm (the login code itself is sent BY the user to the bot, so this is only a notice)
+    approval_status: "TODO: Meta approval required"
+    critical: false
+    variables: [login_time]
+    languages:
+      kn:
+        body_text: "ಮೀನುಗಾರರ ಸುರಕ್ಷತಾ ವೆಬ್ ಲಾಗಿನ್ ಅನ್ನು {{1}} ಕ್ಕೆ ಅನುಮೋದಿಸಲಾಗಿದೆ. ಇದು ನೀವಲ್ಲದಿದ್ದರೆ ತಕ್ಷಣ ‘ನಾನಲ್ಲ’ ಒತ್ತಿ."
+        buttons:
+          - {text: "ನಾನಲ್ಲ", payload: "WEB_LOGIN_REVOKE"}
+      en:
+        body_text: "Your web login to the fisher safety app was approved at {{1}}. If this was not you, tap Not me right away."
+        buttons:
+          - {text: "Not me", payload: "WEB_LOGIN_REVOKE"}
+      hi:
+        body_text: "मछुआरा सुरक्षा वेब ऐप में आपका लॉगिन {{1}} को स्वीकृत किया गया। यदि यह आप नहीं हैं तो तुरंत ‘मैं नहीं’ दबाएं।"
+        buttons:
+          - {text: "मैं नहीं", payload: "WEB_LOGIN_REVOKE"}

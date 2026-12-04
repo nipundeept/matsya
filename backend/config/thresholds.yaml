@@ -1,0 +1,69 @@
+# FILE:                  backend/config/thresholds.yaml
+# PURPOSE:               Externalized deterministic thresholds for Go/Caution/No-Go evaluation, data quality bounds, and site condition ratings.
+# FEATURES:              Site-wise safety status (F1), Data freshness & quality safeguard (F2), Site conditions rating (F12)
+# TECH:                  YAML configuration loaded by `advisory/rules.py`, `advisory/quality.py`, and `advisory/rating.py`.
+# CONTENTS TO IMPLEMENT:
+#   - `freshness`: `max_forecast_age_hours: TODO` (overrides or aligns with `MAX_FORECAST_AGE_H`)
+#   - `quality_bounds` (physical sanity range checks before `NO_DATA` rejection):
+#     * `wave_height_m`: `{min: TODO, max: TODO}`
+#     * `wave_period_s`: `{min: TODO, max: TODO}`
+#     * `wind_speed_ms`: `{min: TODO, max: TODO}`
+#     * `current_speed_ms`: `{min: TODO, max: TODO}`
+#     * `anomaly_z_threshold`: `TODO`
+#   - `risk_thresholds` (official INCOIS / IMD criteria — DO NOT INVENT NUMBERS):
+#     * `wave_height_m`: `{caution_min: TODO, no_go_min: TODO}`
+#     * `wind_speed_ms`: `{caution_min: TODO, no_go_min: TODO}`
+#     * `current_speed_ms`: `{caution_min: TODO, no_go_min: TODO}`
+#     * `wave_period_s`: `{steep_period_max: TODO}`
+#   - `rating_weights` (F12 deterministic weighted scoring):
+#     * `weights`: `{wave_height: TODO, wave_period: TODO, wind_speed: TODO, site_exposure: TODO}`
+#     * `bands`: `{calm_max: TODO, moderate_max: TODO}`
+# INPUTS:                Read at backend startup and reloaded via config service.
+# OUTPUTS:               Typed `ThresholdConfig` Pydantic object consumed by Track 1 rules and quality modules.
+# CONNECTS TO:           backend/app/advisory/rules.py, backend/app/advisory/quality.py, backend/app/advisory/rating.py.
+# DATA NOTES:            Units MUST match normalized forecast table columns (meters, seconds, m/s).
+# GOTCHAS:               Never invent or approximate official INCOIS/IMD thresholds; fill every `TODO` only from verified official advisories.
+# TODO:                  1) Obtain verified INCOIS/IMD small-craft marine warning thresholds for Karnataka coast
+#                        2) Populate YAML keys above without changing schema names.
+
+freshness:
+  max_forecast_age_hours: 6
+
+quality_bounds:
+  wave_height_m:
+    min: 0.0
+    max: 20.0
+  wave_period_s:
+    min: 1.0
+    max: 30.0
+  wind_speed_ms:
+    min: 0.0
+    max: 80.0
+  current_speed_ms:
+    min: 0.0
+    max: 10.0
+  anomaly_z_threshold: 3.5
+
+risk_thresholds:
+  wave_height_m:
+    caution_min: 1.5
+    no_go_min: 2.5
+  wind_speed_ms:
+    caution_min: 8.0
+    no_go_min: 13.0
+  current_speed_ms:
+    caution_min: 1.0
+    no_go_min: 1.8
+  steep_wave_period_max_s: 6.0
+  steep_wave_min_height_m: 1.2
+
+rating_weights:
+  weights:
+    wave_height: 0.45
+    wave_period: 0.15
+    wind_speed: 0.25
+    site_exposure: 0.15
+  bands:
+    calm_max: 0.35
+    moderate_max: 0.65
+

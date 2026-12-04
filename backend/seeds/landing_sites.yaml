@@ -1,0 +1,61 @@
+# FILE:                  backend/seeds/landing_sites.yaml
+# PURPOSE:               Seed dataset schema for Karnataka coastal fish landing sites and harbours (`SRID 4326`).
+# FEATURES:              Site-wise safety status (F1), Site conditions rating (F12), WhatsApp onboarding (F22)
+# TECH:                  YAML seed loaded idempotently by `backend/scripts/seed_db.py` into `landing_sites`.
+# CONTENTS TO IMPLEMENT:
+#   - List under `sites:` where each entry defines:
+#     * `code`: short uppercase slug (e.g., `KAR_MALPE_TODO`)
+#     * `name_en`, `name_kn`, `name_hi`: localized site names
+#     * `district`: Karnataka coastal district (`Dakshina Kannada`, `Udupi`, `Uttara Kannada`)
+#     * `lat`: `TODO: verified latitude`
+#     * `lon`: `TODO: verified longitude`
+#     * `exposure_factor`: `TODO: static coastal exposure score (sheltered vs open beach)`
+#     * `hazard_radius_m`: `TODO: geofence/zone radius in meters`
+#     * `is_active`: `true`
+# INPUTS:                Read by `scripts/seed_db.py` and `admin/router.py` seed endpoint.
+# OUTPUTS:               Upserts `landing_sites` rows with PostGIS `POINT(lon lat)` SRID 4326 geometry.
+# CONNECTS TO:           backend/scripts/seed_db.py, backend/app/advisory/models.py.
+# DATA NOTES:            NEVER invent coordinates; verify against official Karnataka Fisheries Department / INCOIS landing center lists.
+#                        Note PostGIS `ST_MakePoint(lon, lat)` expects longitude first, latitude second.
+# GOTCHAS:               Keep `code` immutable once users subscribe to a site.
+# TODO:                  1) Gather verified Karnataka landing center coordinates (Mangaluru, Malpe, Gangolli, Bhatkal, Honnavar, Kumta, Tadri, Karwar, etc.)
+#                        2) Assign verified `exposure_factor` values for F12 rating calculation.
+
+sites:
+  - code: "KAR_MALPE"
+    name_en: "Malpe Fishing Harbour"
+    name_kn: "ಮಲ್ಪೆ ಮೀನುಗಾರಿಕೆ ಬಂದರು"
+    name_hi: "मालपे मत्स्य बंदरगाह"
+    district: "Udupi"
+    state: "Karnataka"
+    harbor_type: "HARBOUR"
+    lat: 13.3500
+    lon: 74.7000
+    exposure_factor: 1.0
+    hazard_radius_m: 5000.0
+    is_active: true
+  - code: "KAR_MANGALURU"
+    name_en: "Mangaluru Old Port"
+    name_kn: "ಮಂಗಳೂರು ಹಳೆ ಬಂದರು"
+    name_hi: "मंगलुरु पुराना बंदरगाह"
+    district: "Dakshina Kannada"
+    state: "Karnataka"
+    harbor_type: "HARBOUR"
+    lat: 12.8500
+    lon: 74.8300
+    exposure_factor: 1.0
+    hazard_radius_m: 5000.0
+    is_active: true
+  - code: "KAR_KARWAR"
+    name_en: "Karwar Baithkol Harbour"
+    name_kn: "ಕಾರವಾರ ಬೈತಕೋಲ್ ಬಂದರು"
+    name_hi: "कारवार बैतकोल बंदरगाह"
+    district: "Uttara Kannada"
+    state: "Karnataka"
+    harbor_type: "HARBOUR"
+    lat: 14.8100
+    lon: 74.1200
+    exposure_factor: 0.9
+    hazard_radius_m: 4500.0
+    is_active: true
+

@@ -1,0 +1,97 @@
+# FILE:                  backend/config/message_templates.yaml
+# PURPOSE:               Deterministic localized message templates (Kannada `kn`, English `en`, Hindi `hi`) for advisories, alerts, SOS, and disclaimers.
+# FEATURES:              Site-wise status (F1), Daily messages (F3), Urgent alerts (F4), SOS (F16), Safe route (F19), Trip check-in (F20), WhatsApp Q&A (F23)
+# TECH:                  YAML template catalog loaded by `advisory/templates.py` with strict fallback chain `kn` -> `en` -> `hi`.
+# CONTENTS TO IMPLEMENT:
+#   - `disclaimers` (`kn`, `en`, `hi`):
+#     * `follow_official_warnings`: mandatory on every advisory
+#     * `not_epirb_vhf`: mandatory on SOS responses
+#     * `guidance_not_navigation`: mandatory on safe-route responses
+#     * `conditions_not_guarantee`: mandatory on F12 site rating
+#     * `non_official_fish_hint`: mandatory on F10 fish aggregation index
+#     * `bloom_caveat`: `"possible bloom detected by satellite"` and `"no clear pass"` for cloud cover
+#   - `templates` (each with `kn`, `en`, `hi` strings and `{placeholder}` variables):
+#     * `status_summary`, `status_no_data`, `daily_advisory`, `urgent_no_go_alert`, `urgent_cyclone_alert`
+#     * `sos_to_contact`, `sos_user_confirm`, `sos_cancelled`
+#     * `trip_overdue_reminder`, `trip_overdue_family_alert`
+#     * `safe_route_summary`
+# INPUTS:                Template key, user language (`kn`/`en`/`hi`), and validated domain context dictionary.
+# OUTPUTS:               Rendered localized strings with deterministic provenance (`source`, `is_official`, `last_updated`).
+# CONNECTS TO:           backend/app/advisory/templates.py, backend/app/alerts/service.py, backend/app/safety/sos.py, backend/app/whatsapp/flows_safety.py.
+# DATA NOTES:            Keep WhatsApp reply strings concise (~3 short lines) for low-literacy readability on small screens.
+# GOTCHAS:               Templates must NEVER be bypassed by LLM generation for safety alerts, SOS, or check-in escalations.
+# TODO:                  1) Author verified Kannada (`kn`), English (`en`), and Hindi (`hi`) copy reviewed by native coastal Kannada speakers
+#                        2) Ensure every advisory template includes `{source}`, `{last_updated}`, and the official-warning disclaimer.
+
+disclaimers:
+  follow_official_warnings:
+    kn: "ದಯವಿಟ್ಟು ಅಧಿಕೃತ INCOIS ಮತ್ತು IMD ಎಚ್ಚರಿಕೆಗಳನ್ನು ಪಾಲಿಸಿ."
+    en: "Always follow official INCOIS and IMD warnings."
+    hi: "कृपया हमेशा आधिकारिक INCOIS और IMD चेतावनियों का पालन करें।"
+  not_epirb_vhf:
+    kn: "ಮೊಬೈಲ್ ನೆಟ್‌ವರ್ಕ್ ಅಗತ್ಯವಿದೆ. ಇದು EPIRB ಅಥವಾ VHF ರೇಡಿಯೋಗೆ ಬದಲಿಯಲ್ಲ."
+    en: "Requires cellular coverage. This is NOT a substitute for EPIRB or VHF radio."
+    hi: "मोबाइल नेटवर्क आवश्यक है। यह EPIRB या VHF रेडियो का विकल्प नहीं है।"
+  guidance_not_navigation:
+    kn: "ಮಾರ್ಗದರ್ಶನ ಮಾತ್ರ, ನೌಕಾಯಾನಕ್ಕೆ ಅಲ್ಲ."
+    en: "Guidance only, not navigation."
+    hi: "केवल मार्गदर्शन, नेविगेशन नहीं।"
+  conditions_not_guarantee:
+    kn: "ಇಂದಿನ ಸಮುದ್ರ ಸ್ಥಿತಿ, ಸುರಕ್ಷತೆಯ ಖಾತರಿಯಲ್ಲ."
+    en: "Sea conditions today, not a safety guarantee."
+    hi: "आज की समुद्री स्थिति, सुरक्षा की गारंटी नहीं।"
+  non_official_fish_hint:
+    kn: "ಉಪಗ್ರಹ ಆಧಾರಿತ ಅಂದಾಜು ಮಾತ್ರ; ಅಧಿಕೃತ INCOIS PFZ ಅಥವಾ ಮೀನು ಸಿಗುವ ಖಾತರಿಯಲ್ಲ."
+    en: "Satellite-derived heuristic hint only, not an official PFZ or catch guarantee."
+    hi: "केवल उपग्रह-आधारित अनुमान; आधिकारिक INCOIS PFZ या मछली पकड़ने की गारंटी नहीं।"
+  bloom_caveat:
+    kn: "ಉಪಗ್ರಹದಿಂದ ಪಾಚಿ ಸಂಭವನೀಯತೆ ಪತ್ತೆ (ಮಾಹಿತಿ ಮಾತ್ರ)."
+    en: "Possible bloom detected by satellite (informational only); no clear pass when cloudy."
+    hi: "उपग्रह द्वारा संभावित शैवाल प्रस्फुटन की पहचान (केवल सूचना हेतु)।"
+
+templates:
+  status_summary:
+    kn: "{site_name}: {risk_level}. {reasons}. ಮೂಲ: {source} ({last_updated})."
+    en: "{site_name}: {risk_level}. {reasons}. Source: {source} ({last_updated})."
+    hi: "{site_name}: {risk_level}. {reasons}. स्रोत: {source} ({last_updated})."
+  status_no_data:
+    kn: "{site_name}: NO_DATA. ತಾಜಾ ಮುನ್ಸೂಚನೆ ಲಭ್ಯವಿಲ್ಲ ({last_updated})."
+    en: "{site_name}: NO_DATA. Fresh forecast unavailable ({last_updated})."
+    hi: "{site_name}: NO_DATA. ताज़ा पूर्वानुमान उपलब्ध नहीं है ({last_updated})."
+  daily_advisory:
+    kn: "ದೈನಂದಿನ ಸಮುದ್ರ ಸಲಹೆ - {site_name}: {risk_level}. {reasons}. ಮೂಲ: {source} ({last_updated})."
+    en: "Daily Sea Advisory - {site_name}: {risk_level}. {reasons}. Source: {source} ({last_updated})."
+    hi: "दैनिक समुद्री सलाह - {site_name}: {risk_level}. {reasons}. स्रोत: {source} ({last_updated})."
+  urgent_no_go_alert:
+    kn: "ತುರ್ತು ಎಚ್ಚರಿಕೆ ({site_name}): NO_GO. ಸಮುದ್ರಕ್ಕೆ ಇಳಿಯಬೇಡಿ. {reasons}. ಮೂಲ: {source} ({last_updated})."
+    en: "URGENT ALERT ({site_name}): NO_GO. Do not venture out. {reasons}. Source: {source} ({last_updated})."
+    hi: "अत्यावश्यक चेतावनी ({site_name}): NO_GO. समुद्र में न जाएं। {reasons}. स्रोत: {source} ({last_updated})."
+  urgent_cyclone_alert:
+    kn: "ಚಂಡಮಾರುತ ಎಚ್ಚರಿಕೆ ({cyclone_name}): {advisory_text}. ಮೂಲ: {source} ({last_updated})."
+    en: "CYCLONE ALERT ({cyclone_name}): {advisory_text}. Source: {source} ({last_updated})."
+    hi: "चक्रवात चेतावनी ({cyclone_name}): {advisory_text}. स्रोत: {source} ({last_updated})."
+  sos_to_contact:
+    kn: "ತುರ್ತು SOS: {user_name} ({user_phone}) ಸಹಾಯ ಕೇಳಿದ್ದಾರೆ. ಸ್ಥಳ: {map_url}"
+    en: "EMERGENCY SOS from {user_name} ({user_phone}). Location: {map_url}"
+    hi: "आपातकालीन SOS: {user_name} ({user_phone}) को मदद चाहिए। स्थान: {map_url}"
+  sos_user_confirm:
+    kn: "SOS ಸಂದೇಶವನ್ನು {notified_count} ತುರ್ತು ಸಂಪರ್ಕಗಳಿಗೆ ಕಳುಹಿಸಲಾಗಿದೆ."
+    en: "SOS alert sent to {notified_count} active emergency contact(s)."
+    hi: "{notified_count} सक्रिय आपातकालीन संपर्क(कों) को SOS अलर्ट भेजा गया है।"
+  sos_cancelled:
+    kn: "{user_name} ಅವರ SOS ಎಚ್ಚರಿಕೆಯನ್ನು ರದ್ದುಗೊಳಿಸಲಾಗಿದೆ (ತಪ್ಪು ಎಚ್ಚರಿಕೆ)."
+    en: "SOS alert from {user_name} was cancelled (false alarm)."
+    hi: "{user_name} का SOS अलर्ट रद्द कर दिया गया है (गलत अलार्म)।"
+  trip_overdue_reminder:
+    kn: "ಪ್ರವಾಸ ಜ್ಞಾಪನೆ: ನೀವು ಸುರಕ್ಷಿತವಾಗಿ ಮರಳಿದ್ದರೆ ದಯವಿಟ್ಟು ಚೆಕ್-ಇನ್ ಮಾಡಿ."
+    en: "Trip check-in reminder: Please confirm your safe return if you are back ashore."
+    hi: "यात्रा रिमाइंडर: यदि आप सुरक्षित वापस आ गए हैं तो कृपया चेक-इन करें।"
+  trip_overdue_family_alert:
+    kn: "ಪ್ರವಾಸ ಎಚ್ಚರಿಕೆ: {user_name} ({user_phone}) ನಿಗದಿತ ಸಮಯಕ್ಕೆ ಮರಳಿಲ್ಲ."
+    en: "Overdue trip alert: {user_name} ({user_phone}) has not checked in past expected return."
+    hi: "यात्रा विलंब अलर्ट: {user_name} ({user_phone}) अपेक्षित समय के बाद भी वापस नहीं लौटे हैं।"
+  safe_route_summary:
+    kn: "ಹತ್ತಿರದ ಸುರಕ್ಷಿತ ಸ್ಥಳ: {target_name} ({distance_km} km, {bearing_deg} deg). {map_url}"
+    en: "Nearest safe harbour: {target_name} ({distance_km} km, {bearing_deg} deg). {map_url}"
+    hi: "निकटतम सुरक्षित बंदरगाह: {target_name} ({distance_km} km, {bearing_deg} deg). {map_url}"
+

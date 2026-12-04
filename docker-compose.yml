@@ -1,0 +1,77 @@
+# FILE:                  docker-compose.yml
+# PURPOSE:               Local-first multi-container orchestration running PostgreSQL (PostGIS + pgvector) and the FastAPI backend on a developer laptop.
+# FEATURES:              Platform local-first boot, Database persistence, Single-instance APScheduler backend
+# TECH:                  Docker Compose v2, PostgreSQL 16 + PostGIS + pgvector, Uvicorn/FastAPI.
+# CONTENTS TO IMPLEMENT:
+#   - `services.db`: builds `backend/db/Dockerfile`, loads `.env`, exposes internal Postgres port, mounts `pg_data` volume, defines `pg_isready` healthcheck
+#   - `services.backend`: builds `backend/Dockerfile`, `depends_on: db (condition: service_healthy)`, loads `.env`, maps backend HTTP port,
+#     mounts `audio_cache` volume, runs `alembic upgrade head` then launches single-worker `uvicorn app.main:app`
+#   - `services.frontend`: commented-out placeholder service block noting framework undecided (`frontend/README.md`)
+#   - `volumes`: `pg_data`, `audio_cache`
+# INPUTS:                `.env` environment variables, `backend/db/Dockerfile`, `backend/Dockerfile`.
+# OUTPUTS:               Running local Postgres+PostGIS+pgvector instance and FastAPI server with `/health`, `/api/v1`, `/webhooks/whatsapp`, `/admin`.
+# CONNECTS TO:           backend/Dockerfile, backend/db/Dockerfile, backend/alembic/env.py, backend/app/main.py.
+# DATA NOTES:            `TZ=Asia/Kolkata` must be passed to both `db` and `backend` containers.
+# GOTCHAS:               CRITICAL: Uvicorn MUST run with `--workers 1` because APScheduler runs in-process; multiple workers would duplicate scheduled WhatsApp/SMS alerts.
+# TODO:                  1) Define `db` service with PostGIS/pgvector image and healthcheck 2) Define `backend` service waiting on `db` healthcheck
+#                        3) Add startup command running Alembic migrations before single-worker Uvicorn 4) Keep `frontend` service commented out until framework is chosen.
+services:
+  db:
+    build:
+      context: ./backend/db
+      dockerfile: Dockerfile
+    env_file:
+      - .env
+    environment:
+      TZ: Asia/Kolkata
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: ${POSTGRES_DB:-fisherman}
+    expose:
+      - "5432"
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-postgres} -d $${POSTGRES_DB:-fisherman}" ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - .env
+    environment:
+      TZ: Asia/Kolkata
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@db:5432/${POSTGRES_DB:-fisherman}
+      AUDIO_CACHE_DIR: ${AUDIO_CACHE_DIR:-/app/audio_cache}
+    ports:
+      - "8000:8000"
+    volumes:
+      - audio_cache:/app/audio_cache
+    command: >
+      sh -c "alembic upgrade head &&
+             uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 1"
+    restart: unless-stopped
+  # frontend:
+  #   # Placeholder — frontend framework is currently undecided (see frontend/README.md).
+  #   build:
+  #     context: ./frontend
+  #     dockerfile: Dockerfile
+  #   ports:
+  #     - "3000:3000"
+  #   depends_on:
+  #     - backend
+
+volumes:
+  pg_data:
+  audio_cache:
